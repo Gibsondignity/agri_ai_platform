@@ -1,0 +1,81 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}My Listings{% endblock %}
+{% block page_title %}Listing Management{% endblock %}
+
+{% block dashboard_content %}
+<div class="flex justify-between items-center mb-4">
+    <p class="text-sm text-slate-600">Create, update, and control your produce inventory.</p>
+    <a href="{% url 'marketplace:create_listing' %}" class="bg-accent text-white px-4 py-2 rounded-lg text-sm">Add Product</a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+    <table class="w-full text-sm min-w-[1080px]">
+        <thead class="bg-slate-50 text-slate-500">
+            <tr>
+                <th class="text-left px-4 py-3">Product</th>
+                <th class="text-left px-4 py-3">Images</th>
+                <th class="text-left px-4 py-3">Category</th>
+                <th class="text-left px-4 py-3">Listing Status</th>
+                <th class="text-left px-4 py-3">Price</th>
+                <th class="text-left px-4 py-3">Qty</th>
+                <th class="text-left px-4 py-3">Available On</th>
+                <th class="text-left px-4 py-3">Price Suggestion</th>
+                <th class="text-left px-4 py-3">Created</th>
+                <th class="text-left px-4 py-3">Visibility</th>
+                <th class="text-left px-4 py-3">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in listing_rows %}
+            {% with item=row.listing suggestion=row.suggestion %}
+            <tr class="border-b border-slate-100">
+                <td class="px-4 py-3">
+                    <a class="font-semibold text-slate-800" href="{% url 'marketplace:farmer_listing_detail' item.pk %}">{{ item.title }}</a>
+                </td>
+                <td class="px-4 py-3">
+                    <div class="flex items-center gap-2">
+                        {% if row.cover_image %}
+                            <img src="{{ row.cover_image.thumbnail.url|default:row.cover_image.image.url }}" alt="{{ item.title }}" class="w-12 h-12 rounded-lg object-cover border border-slate-200">
+                        {% else %}
+                            <img src="{% static 'img/produce-placeholder.svg' %}" alt="{{ item.title }}" class="w-12 h-12 rounded-lg object-cover border border-slate-200">
+                        {% endif %}
+                        <span class="text-xs text-slate-500">{{ row.image_count }} image{{ row.image_count|pluralize }}</span>
+                    </div>
+                </td>
+                <td class="px-4 py-3">{{ item.get_category_display }}</td>
+                <td class="px-4 py-3">{{ item.get_status_display }}</td>
+                <td class="px-4 py-3">GHS {{ item.price_per_unit }}</td>
+                <td class="px-4 py-3">{{ item.quantity_available }} {{ item.unit }}</td>
+                <td class="px-4 py-3">{{ item.availability_date|date:'M d, Y'|default:'-' }}</td>
+                <td class="px-4 py-3">
+                    {% if suggestion %}
+                        <span class="text-emerald-700">GHS {{ suggestion.min_price }} - {{ suggestion.max_price }}</span>
+                    {% else %}
+                        <span class="text-slate-500">No data</span>
+                    {% endif %}
+                </td>
+                <td class="px-4 py-3">{{ item.created_at|date:'M d, Y' }}</td>
+                <td class="px-4 py-3">{% if item.is_active %}<span class="text-emerald-700">Active</span>{% else %}<span class="text-slate-500">Inactive</span>{% endif %}</td>
+                <td class="px-4 py-3 space-x-2 whitespace-nowrap">
+                    <a class="text-slate-700" href="{% url 'marketplace:farmer_listing_detail' item.pk %}">View</a>
+                    <a class="text-blue-700" href="{% url 'marketplace:edit_listing' item.pk %}">Edit</a>
+                    <a class="text-indigo-700" href="{% url 'marketplace:edit_listing' item.pk %}">Manage Images</a>
+                    <a class="text-red-700" href="{% url 'marketplace:delete_listing' item.pk %}">Delete</a>
+                    <form method="post" action="{% url 'marketplace:toggle_listing_active' item.pk %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="text-amber-700">{% if item.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                    </form>
+                </td>
+            </tr>
+            {% endwith %}
+            {% empty %}
+            <tr>
+                <td colspan="12" class="px-4 py-6 text-center text-slate-500">No listings yet. Add your first produce item.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

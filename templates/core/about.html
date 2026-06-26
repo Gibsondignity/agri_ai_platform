@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}About | AgriLink Intelligence{% endblock %}
+
+{% block content %}
+<section class="max-w-5xl mx-auto px-6 py-16">
+    <h1 class="font-display text-4xl">About This Platform</h1>
+    <p class="text-slate-600 mt-4">This project implements a secure agricultural digital marketplace that connects farmers with verified buyers while providing accessible price intelligence from market history.</p>
+    <div class="mt-8 grid md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-soft">
+            <h2 class="font-display text-2xl">Core Objectives</h2>
+            <ul class="mt-4 text-sm text-slate-600 space-y-2 list-disc pl-5">
+                <li>Connect farmers and verified buyers on one trusted marketplace.</li>
+                <li>Enable safer interaction through account roles and verification status.</li>
+                <li>Offer basic data-driven price intelligence using historical records.</li>
+            </ul>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-soft">
+            <h2 class="font-display text-2xl">Technology Stack</h2>
+            <ul class="mt-4 text-sm text-slate-600 space-y-2 list-disc pl-5">
+                <li>Django backend and authentication system.</li>
+                <li>SQLite storage for rapid and portable deployment.</li>
+                <li>Tailwind-styled responsive UI with HTMX dynamic interactions.</li>
+                <li>Pandas and NumPy for market price analysis foundations.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

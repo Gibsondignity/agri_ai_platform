@@ -1,0 +1,46 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Pending Verifications{% endblock %}
+{% block page_title %}Pending Verifications{% endblock %}
+
+{% block dashboard_content %}
+<div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+    <table class="w-full min-w-[980px] text-sm">
+        <thead class="bg-slate-50 text-slate-500">
+            <tr>
+                <th class="px-4 py-3 text-left">Full Name</th>
+                <th class="px-4 py-3 text-left">Email</th>
+                <th class="px-4 py-3 text-left">Phone</th>
+                <th class="px-4 py-3 text-left">Role</th>
+                <th class="px-4 py-3 text-left">Location</th>
+                <th class="px-4 py-3 text-left">Date Joined</th>
+                <th class="px-4 py-3 text-left">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in pending_users %}
+                <tr class="border-b border-slate-100">
+                    <td class="px-4 py-3">{{ account.full_name }}</td>
+                    <td class="px-4 py-3">{{ account.email }}</td>
+                    <td class="px-4 py-3">{{ account.phone_number }}</td>
+                    <td class="px-4 py-3">{{ account.get_role_display }}</td>
+                    <td class="px-4 py-3">{{ account.location|default:'-' }}</td>
+                    <td class="px-4 py-3">{{ account.date_joined|date:'M d, Y H:i' }}</td>
+                    <td class="px-4 py-3">
+                        <form method="post" action="{% url 'accounts:update_verification_status' account.id 'approve' %}" class="inline">
+                            {% csrf_token %}
+                            <button class="px-3 py-1 rounded bg-emerald-600 text-white">Approve</button>
+                        </form>
+                        <form method="post" action="{% url 'accounts:update_verification_status' account.id 'reject' %}" class="inline ml-2">
+                            {% csrf_token %}
+                            <button class="px-3 py-1 rounded bg-rose-600 text-white">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">No pending users.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

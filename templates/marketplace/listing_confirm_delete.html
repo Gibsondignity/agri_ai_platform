@@ -1,0 +1,16 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Delete Listing{% endblock %}
+{% block page_title %}Delete Listing{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-lg bg-white rounded-xl p-6 shadow-sm">
+    <h3 class="font-display text-2xl">Delete {{ listing.title }}?</h3>
+    <p class="text-sm text-slate-600 mt-2">This action cannot be undone.</p>
+    <form method="post" class="mt-5 flex gap-3">
+        {% csrf_token %}
+        <button class="bg-red-600 text-white px-4 py-2 rounded-lg">Yes, delete</button>
+        <a href="{% url 'marketplace:farmer_listings' %}" class="px-4 py-2 rounded-lg border border-slate-300">Cancel</a>
+    </form>
+</div>
+{% endblock %}

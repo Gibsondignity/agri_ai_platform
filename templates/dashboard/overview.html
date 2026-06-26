@@ -1,0 +1,171 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Overview{% endblock %}
+{% block page_title %}Farmer Dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid md:grid-cols-4 gap-4">
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-slate-500">Total Listings</p>
+        <h3 class="text-3xl font-display mt-2">{{ total_listings }}</h3>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-slate-500">Active Listings</p>
+        <h3 class="text-3xl font-display mt-2">{{ active_listings }}</h3>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-slate-500">Total Inquiries Received</p>
+        <h3 class="text-3xl font-display mt-2">{{ total_inquiries }}</h3>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-slate-500">Average Price</p>
+        <h3 class="text-3xl font-display mt-2">GHS {{ average_price|floatformat:2 }}</h3>
+    </div>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-4 mt-5">
+    <section class="lg:col-span-2 bg-white rounded-xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <h4 class="font-display text-lg">Listings by Category</h4>
+            <a href="{% url 'marketplace:farmer_listings' %}" class="text-xs text-accent">View my products</a>
+        </div>
+        <canvas id="categoryChart" height="120"></canvas>
+    </section>
+    <section class="bg-white rounded-xl p-5 shadow-sm">
+        <h4 class="font-display text-lg">Price Suggestion Summary</h4>
+        <p class="text-sm mt-3 text-slate-600">Trend: <span class="font-semibold text-slate-900">{{ price_summary.trend }}</span></p>
+        <p class="text-sm mt-1 text-slate-600">Mean: <span class="font-semibold text-slate-900">GHS {{ price_summary.overall_mean }}</span></p>
+        <p class="text-sm mt-1 text-slate-600">Volatility: <span class="font-semibold text-slate-900">{{ price_summary.overall_std }}</span></p>
+        <a href="{% url 'marketplace:farmer_price_suggestions' %}" class="inline-block mt-4 text-sm font-semibold text-accent">Open price suggestions</a>
+    </section>
+</div>
+
+<section class="bg-white rounded-xl p-5 shadow-sm mt-5">
+    <div class="flex items-center justify-between mb-3">
+        <h4 class="font-display text-lg">Recent Products</h4>
+        <a href="{% url 'marketplace:farmer_listings' %}" class="text-xs text-accent">Manage</a>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for item in recent_products %}
+            <article class="border border-slate-200 rounded-xl p-4">
+                <p class="text-xs text-slate-500">{{ item.get_category_display }} • {{ item.location }}</p>
+                <h4 class="font-display text-lg mt-1">{{ item.title }}</h4>
+                <p class="text-sm mt-2 text-slate-600">GHS {{ item.price_per_unit }} / {{ item.unit }}</p>
+                <p class="text-xs mt-2 {% if item.is_active %}text-emerald-700{% else %}text-slate-500{% endif %}">{% if item.is_active %}Active{% else %}Inactive{% endif %} • {{ item.get_status_display }}</p>
+                <a href="{% url 'marketplace:farmer_listing_detail' item.pk %}" class="inline-block mt-3 text-sm text-accent font-semibold">View details</a>
+            </article>
+        {% empty %}
+            <p class="text-slate-500">No products yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="bg-white rounded-xl p-5 shadow-sm mt-5 overflow-x-auto">
+    <div class="flex items-center justify-between mb-3">
+        <h4 class="font-display text-lg">Recent Inquiries</h4>
+        <a href="{% url 'inquiries:my_inquiries' %}" class="text-xs text-accent">Open inquiries</a>
+    </div>
+    <table class="w-full text-sm min-w-[760px]">
+        <thead>
+            <tr class="text-left text-slate-500 border-b">
+                <th class="py-2">Product</th>
+                <th class="py-2">Buyer</th>
+                <th class="py-2">Message</th>
+                <th class="py-2">Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inquiry in recent_inquiries %}
+                <tr class="border-b border-slate-100">
+                    <td class="py-2">{{ inquiry.listing.title }}</td>
+                    <td class="py-2">{{ inquiry.buyer.full_name }}</td>
+                    <td class="py-2">{{ inquiry.message|truncatechars:70 }}</td>
+                    <td class="py-2">{{ inquiry.created_at|date:'M d, Y' }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4" class="py-4 text-slate-500">No inquiries yet.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="bg-white rounded-xl p-5 shadow-sm mt-5 overflow-x-auto">
+    <div class="flex items-center justify-between mb-3">
+        <h4 class="font-display text-lg">Recent Product Price Suggestions</h4>
+        <a href="{% url 'marketplace:farmer_price_suggestions' %}" class="text-xs text-accent">View all</a>
+    </div>
+    <table class="w-full text-sm min-w-[720px]">
+        <thead>
+            <tr class="text-left text-slate-500 border-b">
+                <th class="py-2">Product</th>
+                <th class="py-2">Suggested Range</th>
+                <th class="py-2">Average</th>
+                <th class="py-2">Samples</th>
+                <th class="py-2">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in price_suggestions %}
+                <tr class="border-b border-slate-100">
+                    <td class="py-2">{{ item.listing.title }}</td>
+                    <td class="py-2">
+                        {% if item.suggestion %}
+                            GHS {{ item.suggestion.min_price }} - GHS {{ item.suggestion.max_price }}
+                        {% else %}
+                            No price suggestion available yet.
+                        {% endif %}
+                    </td>
+                    <td class="py-2">{% if item.suggestion %}GHS {{ item.suggestion.avg_price }}{% else %}-{% endif %}</td>
+                    <td class="py-2">{% if item.suggestion %}{{ item.suggestion.sample_size }}{% else %}-{% endif %}</td>
+                    <td class="py-2">
+                        {% if item.intelligence.status.code == 'below_market' %}
+                            <span class="inline-flex rounded-full px-2 py-1 text-xs bg-amber-100 text-amber-700">{{ item.intelligence.status.label }}</span>
+                        {% elif item.intelligence.status.code == 'above_market' %}
+                            <span class="inline-flex rounded-full px-2 py-1 text-xs bg-rose-100 text-rose-700">{{ item.intelligence.status.label }}</span>
+                        {% elif item.intelligence.status.code == 'within_market' %}
+                            <span class="inline-flex rounded-full px-2 py-1 text-xs bg-emerald-100 text-emerald-700">{{ item.intelligence.status.label }}</span>
+                        {% else %}
+                            <span class="inline-flex rounded-full px-2 py-1 text-xs bg-slate-100 text-slate-700">{{ item.intelligence.status.label }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5" class="py-4 text-slate-500">No price suggestion available yet.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const labels = {{ category_labels|safe }};
+    const totals = {{ category_totals|safe }};
+
+    const ctx = document.getElementById('categoryChart');
+    if (ctx && labels.length) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Active listings',
+                    data: totals,
+                    borderRadius: 8,
+                    backgroundColor: '#2e7d32'
+                }]
+            },
+            options: {
+                plugins: {legend: {display: false}},
+                scales: {
+                    y: {beginAtZero: true}
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Marketplace | AgriLink Intelligence{% endblock %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-6 py-12">
+    <div class="bg-white rounded-2xl p-6 shadow-soft">
+        <h1 class="font-display text-3xl">Live Produce Marketplace</h1>
+        <p class="text-sm text-slate-600 mt-2">Discover produce offers across locations, compare prices, and filter by availability.</p>
+
+        <div class="grid md:grid-cols-6 gap-3 mt-5">
+            <input
+                type="text"
+                name="q"
+                id="market-search"
+                value="{{ query }}"
+                placeholder="Search produce, location, or farmer"
+                class="md:col-span-2 rounded-xl border border-slate-300 px-4 py-3"
+                hx-get="{% url 'marketplace:listings' %}"
+                hx-trigger="keyup changed delay:300ms"
+                hx-target="#market-grid"
+                hx-include="#category-filter, #market-search, #location-filter, #min-price, #max-price, #availability-filter"
+            >
+            <select
+                name="category"
+                id="category-filter"
+                class="rounded-xl border border-slate-300 px-4 py-3"
+                hx-get="{% url 'marketplace:listings' %}"
+                hx-trigger="change"
+                hx-target="#market-grid"
+                hx-include="#category-filter, #market-search, #location-filter, #min-price, #max-price, #availability-filter"
+            >
+                <option value="">All categories</option>
+                {% for value, label in category_choices %}
+                    <option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <input
+                type="text"
+                name="location"
+                id="location-filter"
+                value="{{ location }}"
+                placeholder="Location"
+                class="rounded-xl border border-slate-300 px-4 py-3"
+                hx-get="{% url 'marketplace:listings' %}"
+                hx-trigger="keyup changed delay:300ms"
+                hx-target="#market-grid"
+                hx-include="#category-filter, #market-search, #location-filter, #min-price, #max-price, #availability-filter"
+            >
+            <input
+                type="number"
+                step="0.01"
+                min="0"
+                name="min_price"
+                id="min-price"
+                value="{{ min_price }}"
+                placeholder="Min price"
+                class="rounded-xl border border-slate-300 px-4 py-3"
+                hx-get="{% url 'marketplace:listings' %}"
+                hx-trigger="keyup changed delay:300ms"
+                hx-target="#market-grid"
+                hx-include="#category-filter, #market-search, #location-filter, #min-price, #max-price, #availability-filter"
+            >
+            <input
+                type="number"
+                step="0.01"
+                min="0"
+                name="max_price"
+                id="max-price"
+                value="{{ max_price }}"
+                placeholder="Max price"
+                class="rounded-xl border border-slate-300 px-4 py-3"
+                hx-get="{% url 'marketplace:listings' %}"
+                hx-trigger="keyup changed delay:300ms"
+                hx-target="#market-grid"
+                hx-include="#category-filter, #market-search, #location-filter, #min-price, #max-price, #availability-filter"
+            >
+            <select
+                name="availability"
+                id="availability-filter"
+                class="rounded-xl border border-slate-300 px-4 py-3"
+                hx-get="{% url 'marketplace:listings' %}"
+                hx-trigger="change"
+                hx-target="#market-grid"
+                hx-include="#category-filter, #market-search, #location-filter, #min-price, #max-price, #availability-filter"
+            >
+                {% for value, label in availability_choices %}
+                    <option value="{{ value }}" {% if availability == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-3 text-sm">
+            <a href="{% url 'marketplace:listings' %}" class="inline-flex items-center rounded-lg border border-slate-300 px-3 py-2 text-slate-700">Reset filters</a>
+            <span class="text-slate-500">Tip: use location + price range to narrow down trusted options faster.</span>
+        </div>
+    </div>
+
+    <div id="market-grid" class="mt-6">
+        {% include 'marketplace/partials/listings_grid.html' %}
+    </div>
+</section>
+{% endblock %}

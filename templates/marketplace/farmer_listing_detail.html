@@ -1,0 +1,137 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Product Details{% endblock %}
+{% block page_title %}Product Details{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid lg:grid-cols-3 gap-5">
+    <section class="lg:col-span-2 bg-white rounded-xl p-6 shadow-sm">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-xs text-slate-500">{{ listing.get_category_display }} • {{ listing.location }}</p>
+                <h3 class="font-display text-3xl mt-1">{{ listing.title }}</h3>
+                <p class="text-sm mt-2 text-slate-600">{{ listing.description }}</p>
+            </div>
+            {% if listing.cover_image %}
+                <img src="{{ listing.cover_image.thumbnail.url|default:listing.cover_image.image.url }}" alt="{{ listing.title }}" class="w-32 h-32 rounded-xl object-cover border border-slate-200">
+            {% else %}
+                <img src="{% static 'img/produce-placeholder.svg' %}" alt="{{ listing.title }}" class="w-32 h-32 rounded-xl object-cover border border-slate-200">
+            {% endif %}
+        </div>
+
+        <div class="mt-4">
+            <p class="text-sm font-medium text-slate-700 mb-2">Image Gallery ({{ gallery_images|length }})</p>
+            <div class="grid grid-cols-3 md:grid-cols-6 gap-2">
+                {% for image in gallery_images %}
+                    <div class="relative rounded-lg overflow-hidden border border-slate-200">
+                        <img src="{{ image.thumbnail.url|default:image.image.url }}" alt="{{ image.caption|default:listing.title }}" class="w-full h-20 object-cover">
+                        {% if image.is_cover %}
+                            <span class="absolute top-1 left-1 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">Cover</span>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="col-span-full text-sm text-slate-500">No images uploaded yet.</div>
+                {% endfor %}
+            </div>
+            <a href="{% url 'marketplace:edit_listing' listing.pk %}" class="inline-block mt-3 text-sm font-semibold text-indigo-700">Manage gallery</a>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4 mt-6">
+            <div class="rounded-lg bg-slate-50 p-4">
+                <p class="text-xs text-slate-500">Price</p>
+                <p class="font-semibold text-accent">GHS {{ listing.price_per_unit }}/{{ listing.unit }}</p>
+            </div>
+            <div class="rounded-lg bg-slate-50 p-4">
+                <p class="text-xs text-slate-500">Quantity</p>
+                <p class="font-semibold">{{ listing.quantity_available }} {{ listing.unit }}</p>
+            </div>
+            <div class="rounded-lg bg-slate-50 p-4">
+                <p class="text-xs text-slate-500">Availability Date</p>
+                <p class="font-semibold">{{ listing.availability_date|date:'M d, Y'|default:'-' }}</p>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4 mt-4">
+            <div class="rounded-lg bg-slate-50 p-4">
+                <p class="text-xs text-slate-500">Status</p>
+                <p class="font-semibold">{{ listing.get_status_display }}</p>
+            </div>
+            <div class="rounded-lg bg-slate-50 p-4">
+                <p class="text-xs text-slate-500">Visibility</p>
+                <p class="font-semibold">{% if listing.is_active %}Active{% else %}Inactive{% endif %}</p>
+            </div>
+            <div class="rounded-lg bg-slate-50 p-4">
+                <p class="text-xs text-slate-500">Created</p>
+                <p class="font-semibold">{{ listing.created_at|date:'M d, Y' }}</p>
+            </div>
+        </div>
+
+        <div class="mt-5 rounded-xl border p-4 {% if price_intelligence.status.code == 'below_market' %}border-amber-200 bg-amber-50{% elif price_intelligence.status.code == 'above_market' %}border-rose-200 bg-rose-50{% elif price_intelligence.status.code == 'within_market' %}border-emerald-200 bg-emerald-50{% else %}border-slate-200 bg-slate-50{% endif %}">
+            <div class="flex items-center justify-between gap-3">
+                <p class="text-xs uppercase tracking-[0.2em] {% if price_intelligence.status.code == 'below_market' %}text-amber-700{% elif price_intelligence.status.code == 'above_market' %}text-rose-700{% elif price_intelligence.status.code == 'within_market' %}text-emerald-700{% else %}text-slate-700{% endif %}">AI Price Intelligence</p>
+                <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold {% if price_intelligence.status.code == 'below_market' %}bg-amber-100 text-amber-800{% elif price_intelligence.status.code == 'above_market' %}bg-rose-100 text-rose-800{% elif price_intelligence.status.code == 'within_market' %}bg-emerald-100 text-emerald-800{% else %}bg-slate-200 text-slate-700{% endif %}">{{ price_intelligence.status.label }}</span>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-3 mt-3 text-sm">
+                <div class="rounded-lg bg-white/70 p-3">
+                    <p class="text-xs text-slate-500">Farmer's Listed Price</p>
+                    <p class="font-semibold">GHS {{ listing.price_per_unit }}/{{ listing.unit }}</p>
+                </div>
+                <div class="rounded-lg bg-white/70 p-3">
+                    <p class="text-xs text-slate-500">Suggested Min Price</p>
+                    <p class="font-semibold">{% if price_intelligence.has_data %}GHS {{ price_intelligence.suggested_min_price }}{% else %}-{% endif %}</p>
+                </div>
+                <div class="rounded-lg bg-white/70 p-3">
+                    <p class="text-xs text-slate-500">Suggested Max Price</p>
+                    <p class="font-semibold">{% if price_intelligence.has_data %}GHS {{ price_intelligence.suggested_max_price }}{% else %}-{% endif %}</p>
+                </div>
+                <div class="rounded-lg bg-white/70 p-3">
+                    <p class="text-xs text-slate-500">Average Historical Price</p>
+                    <p class="font-semibold">{% if price_intelligence.has_data %}GHS {{ price_intelligence.historical_average_price }}{% else %}-{% endif %}</p>
+                </div>
+                <div class="rounded-lg bg-white/70 p-3">
+                    <p class="text-xs text-slate-500">Median Historical Price</p>
+                    <p class="font-semibold">{% if price_intelligence.has_data %}GHS {{ price_intelligence.historical_median_price }}{% else %}-{% endif %}</p>
+                </div>
+                <div class="rounded-lg bg-white/70 p-3">
+                    <p class="text-xs text-slate-500">Records Used</p>
+                    <p class="font-semibold">{{ price_intelligence.records_used }}</p>
+                </div>
+            </div>
+
+            <p class="text-xs mt-3 text-slate-600">Market location used: {{ price_intelligence.market_location_used|default:'-' }} | Date range: {% if price_intelligence.date_range_start %}{{ price_intelligence.date_range_start|date:'M d, Y' }} to {{ price_intelligence.date_range_end|date:'M d, Y' }}{% else %}No historical range{% endif %}</p>
+            <p class="text-sm mt-2 {% if price_intelligence.status.code == 'below_market' %}text-amber-900{% elif price_intelligence.status.code == 'above_market' %}text-rose-900{% elif price_intelligence.status.code == 'within_market' %}text-emerald-900{% else %}text-slate-700{% endif %}">{{ price_intelligence.explanation }}</p>
+
+            {% if price_intelligence.has_data %}
+                <a href="{% url 'pricing:ai_insights' listing.pk %}" class="inline-block mt-3 text-sm font-semibold text-indigo-700">Open AI Price Intelligence Evidence</a>
+            {% endif %}
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+            <a href="{% url 'marketplace:edit_listing' listing.pk %}" class="bg-accent text-white px-4 py-2 rounded-lg">Edit Product</a>
+            <a href="{% url 'marketplace:edit_listing' listing.pk %}" class="px-4 py-2 rounded-lg border border-indigo-200 text-indigo-700">Manage Images</a>
+            <form method="post" action="{% url 'marketplace:toggle_listing_active' listing.pk %}">
+                {% csrf_token %}
+                <button class="px-4 py-2 rounded-lg border border-slate-300">{% if listing.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+            </form>
+            <a href="{% url 'marketplace:delete_listing' listing.pk %}" class="px-4 py-2 rounded-lg border border-red-200 text-red-700">Delete</a>
+        </div>
+    </section>
+
+    <section class="bg-white rounded-xl p-6 shadow-sm">
+        <h4 class="font-display text-xl">Recent Inquiries</h4>
+        <ul class="mt-3 space-y-3">
+            {% for inquiry in recent_inquiries %}
+                <li class="border border-slate-200 rounded-lg p-3">
+                    <p class="text-sm font-semibold">{{ inquiry.buyer.full_name }}</p>
+                    <p class="text-xs text-slate-500 mt-1">{{ inquiry.created_at|date:'M d, Y H:i' }}</p>
+                    <p class="text-sm text-slate-600 mt-2">{{ inquiry.message|truncatechars:120 }}</p>
+                </li>
+            {% empty %}
+                <li class="text-sm text-slate-500">No inquiries for this product yet.</li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Price Intelligence{% endblock %}
+{% block page_title %}Price Intelligence{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid md:grid-cols-3 gap-4 mb-5">
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-slate-500">Market Trend</p>
+        <p class="font-display text-2xl mt-2">{{ summary.trend }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-slate-500">Mean Price</p>
+        <p class="font-display text-2xl mt-2">GHS {{ summary.overall_mean }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-slate-500">Price Volatility</p>
+        <p class="font-display text-2xl mt-2">{{ summary.overall_std }}</p>
+    </div>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-4">
+    <section class="bg-white rounded-xl p-5 shadow-sm">
+        <h3 class="font-display text-lg">Top Products by Mean Price</h3>
+        <ul class="mt-3 space-y-2 text-sm">
+            {% for product in summary.top_products %}
+                <li class="flex justify-between border-b border-slate-100 py-2">
+                    <span>{{ product.name }}</span>
+                    <span class="font-semibold">GHS {{ product.mean_price }}</span>
+                </li>
+            {% empty %}
+                <li class="text-slate-500">Add historical market records in admin to see analysis.</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="bg-white rounded-xl p-5 shadow-sm overflow-x-auto">
+        <h3 class="font-display text-lg mb-3">Recent Price Records</h3>
+        <table class="w-full text-sm min-w-[560px]">
+            <thead>
+                <tr class="text-left text-slate-500 border-b">
+                    <th class="py-2">Produce</th>
+                    <th class="py-2">Market</th>
+                    <th class="py-2">Date</th>
+                    <th class="py-2">Avg Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in recent_data %}
+                    <tr class="border-b border-slate-100">
+                        <td class="py-2">{{ row.product_name }}</td>
+                        <td class="py-2">{{ row.market_location }}</td>
+                        <td class="py-2">{{ row.date_recorded }}</td>
+                        <td class="py-2">GHS {{ row.average_price }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="py-3 text-slate-500">No price history yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Agricultural Product Placeholder</title>
+  <desc id="desc">Illustration of fields and produce crates used as a placeholder image.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dff2ff" />
+      <stop offset="100%" stop-color="#f4faf0" />
+    </linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4e8d3d" />
+      <stop offset="100%" stop-color="#7db058" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)" />
+  <path d="M0 330 C130 290 250 370 380 330 C510 290 650 360 800 320 L800 600 L0 600 Z" fill="url(#field)" />
+  <path d="M0 390 C160 350 290 420 430 390 C570 355 690 420 800 385 L800 600 L0 600 Z" fill="#5f9d46" opacity="0.85" />
+  <rect x="220" y="300" width="360" height="190" rx="24" fill="#9b6c3b" />
+  <rect x="245" y="328" width="310" height="130" rx="14" fill="#ba8349" />
+  <circle cx="300" cy="380" r="30" fill="#e8d95d" />
+  <circle cx="370" cy="382" r="30" fill="#dc6a3b" />
+  <circle cx="440" cy="380" r="30" fill="#65a83d" />
+  <circle cx="510" cy="382" r="30" fill="#f0b34d" />
+  <text x="400" y="536" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#35552b">Fresh Produce</text>
+</svg>

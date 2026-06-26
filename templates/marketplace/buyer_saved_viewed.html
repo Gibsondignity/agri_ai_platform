@@ -1,0 +1,47 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Saved and Viewed Products{% endblock %}
+{% block page_title %}Saved/Viewed Products{% endblock %}
+
+{% block dashboard_content %}
+<section class="bg-white rounded-xl p-5 shadow-sm mb-5">
+    <h3 class="font-display text-xl">Saved Products</h3>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+        {% for item in saved_products %}
+            <article class="border border-slate-200 rounded-xl p-4">
+                <p class="text-xs text-slate-500">Saved {{ item.created_at|date:'M d, Y' }}</p>
+                <h4 class="font-semibold mt-1">{{ item.listing.title }}</h4>
+                <p class="text-xs text-slate-500 mt-1">{{ item.listing.location }} • {{ item.listing.get_category_display }}</p>
+                <p class="text-sm text-accent mt-2 font-semibold">GHS {{ item.listing.price_per_unit }}/{{ item.listing.unit }}</p>
+                <div class="mt-3 flex gap-3">
+                    <a href="{% url 'marketplace:listing_detail' item.listing.pk %}" class="text-sm font-semibold text-slate-700">View</a>
+                    <form method="post" action="{% url 'marketplace:toggle_saved_product' item.listing.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}" />
+                        <button class="text-sm font-semibold text-rose-700">Remove</button>
+                    </form>
+                </div>
+            </article>
+        {% empty %}
+            <p class="text-slate-500">No saved products yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="bg-white rounded-xl p-5 shadow-sm">
+    <h3 class="font-display text-xl">Viewed Products</h3>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+        {% for item in viewed_products %}
+            <article class="border border-slate-200 rounded-xl p-4">
+                <p class="text-xs text-slate-500">Viewed {{ item.last_viewed_at|date:'M d, Y H:i' }}</p>
+                <h4 class="font-semibold mt-1">{{ item.listing.title }}</h4>
+                <p class="text-xs text-slate-500 mt-1">{{ item.listing.location }} • {{ item.listing.get_category_display }}</p>
+                <p class="text-sm text-accent mt-2 font-semibold">GHS {{ item.listing.price_per_unit }}/{{ item.listing.unit }}</p>
+                <a href="{% url 'marketplace:listing_detail' item.listing.pk %}" class="inline-block mt-3 text-sm font-semibold text-slate-700">Open</a>
+            </article>
+        {% empty %}
+            <p class="text-slate-500">No viewed products yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

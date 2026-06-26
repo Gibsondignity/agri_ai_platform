@@ -1,0 +1,80 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AgriLink Intelligence{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ["Sora", "sans-serif"],
+                        body: ["Manrope", "sans-serif"]
+                    },
+                    colors: {
+                        brand: {
+                            50: "#f2fbf4",
+                            100: "#ddf5e2",
+                            200: "#bdeac9",
+                            500: "#2e7d32",
+                            700: "#1f5a24",
+                            900: "#112f13"
+                        },
+                        soil: "#9b6c3b"
+                    },
+                    boxShadow: {
+                        soft: "0 10px 30px rgba(0, 0, 0, 0.08)"
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="font-body bg-slate-50 text-slate-800">
+    <header class="bg-gradient-to-r from-brand-700 to-brand-500 text-white shadow-soft">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="{% url 'core:home' %}" class="font-display text-2xl tracking-tight">AgriLink Intelligence</a>
+            <nav class="flex items-center gap-5 text-sm">
+                <a href="{% url 'marketplace:listings' %}" class="hover:text-brand-100">Marketplace</a>
+                <a href="{% url 'core:about' %}" class="hover:text-brand-100">About</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard:overview' %}" class="bg-white/20 px-4 py-2 rounded-lg hover:bg-white/30">Dashboard</a>
+                    <a href="{% url 'accounts:logout' %}" class="hover:text-brand-100">Logout</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="hover:text-brand-100">Login</a>
+                    <a href="{% url 'accounts:signup' %}" class="bg-white text-brand-700 px-4 py-2 rounded-lg font-semibold hover:bg-brand-50">Get Started</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="min-h-[80vh]">
+        {% if messages %}
+            <div class="max-w-7xl mx-auto px-6 py-4 space-y-2">
+                {% for message in messages %}
+                    <div class="rounded-xl px-4 py-3 text-sm {% if message.tags == 'error' %}bg-red-50 text-red-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-slate-900 text-slate-300 py-10 mt-10">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row gap-4 md:items-center md:justify-between">
+            <p class="text-sm">AI-enabled agricultural marketplace for trusted farmer-buyer transactions.</p>
+            <p class="text-xs text-slate-400">Project Defense Build • GCTU 2026</p>
+        </div>
+    </footer>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

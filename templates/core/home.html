@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AgriLink Intelligence | Trusted Farm Trade{% endblock %}
+
+{% block content %}
+<section class="hero-pattern text-white">
+    <div class="max-w-7xl mx-auto px-6 py-20 md:py-28">
+        <div class="max-w-3xl fade-up">
+            <p class="uppercase tracking-[0.22em] text-xs text-brand-100">Verified Agricultural Marketplace</p>
+            <h1 class="font-display text-4xl md:text-6xl mt-4 leading-tight">Connect Farmers to Verified Buyers with Real Price Intelligence.</h1>
+            <p class="mt-6 text-lg text-slate-100">A modern web marketplace where farmers publish produce, buyers source trusted supply, and both sides negotiate with market-based price guidance.</p>
+            <form action="{% url 'marketplace:listings' %}" method="get" class="mt-8 bg-white/95 rounded-2xl p-3 grid md:grid-cols-6 gap-3">
+                <input type="text" name="q" placeholder="Search produce (e.g., maize, onions)" class="md:col-span-3 rounded-xl border border-slate-200 px-4 py-3 text-slate-800" />
+                <input type="text" name="location" placeholder="Location" class="md:col-span-2 rounded-xl border border-slate-200 px-4 py-3 text-slate-800" />
+                <button class="rounded-xl bg-brand-700 text-white font-semibold px-4 py-3">Search</button>
+            </form>
+            <div class="mt-8 flex flex-wrap gap-4">
+                <a href="{% url 'marketplace:listings' %}" class="bg-white text-brand-700 font-semibold px-6 py-3 rounded-xl">Browse Produce</a>
+                <a href="{% url 'accounts:signup' %}" class="border border-white/50 px-6 py-3 rounded-xl">Join as Farmer or Buyer</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-6 py-14">
+    <div class="grid md:grid-cols-3 gap-6">
+        <article class="bg-white p-6 rounded-2xl shadow-soft">
+            <h3 class="font-display text-xl">Trusted Verification</h3>
+            <p class="mt-3 text-sm text-slate-600">Farmer and buyer profiles are role-based and verification-ready to reduce marketplace risk.</p>
+        </article>
+        <article class="bg-white p-6 rounded-2xl shadow-soft">
+            <h3 class="font-display text-xl">Marketplace Discovery</h3>
+            <p class="mt-3 text-sm text-slate-600">Search and filter produce by category, location, and listing details for fast sourcing.</p>
+        </article>
+        <article class="bg-white p-6 rounded-2xl shadow-soft">
+            <h3 class="font-display text-xl">Price Intelligence</h3>
+            <p class="mt-3 text-sm text-slate-600">Historical pricing data supports smart negotiation and strategic sale timing.</p>
+        </article>
+    </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-6 pb-10">
+    <div class="bg-slate-900 text-slate-100 rounded-2xl p-7 grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2">
+            <p class="text-xs uppercase tracking-[0.2em] text-emerald-300">Price Intelligence Highlight</p>
+            <h2 class="font-display text-3xl mt-2">Market trend is currently {{ price_summary.trend }}.</h2>
+            <p class="text-sm text-slate-300 mt-3">Average historical price: GHS {{ price_summary.overall_mean }}. Volatility indicator: {{ price_summary.overall_std }}.</p>
+        </div>
+        <div class="bg-slate-800 rounded-xl p-4">
+            <p class="text-sm font-semibold">Top tracked produce</p>
+            <ul class="mt-2 space-y-2 text-sm text-slate-300">
+                {% for item in price_summary.top_products|slice:':3' %}
+                    <li class="flex justify-between"><span>{{ item.name }}</span><span>GHS {{ item.mean_price }}</span></li>
+                {% empty %}
+                    <li>No market history yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-6 pb-10">
+    <div class="flex items-center justify-between mb-5">
+        <h2 class="font-display text-2xl">Browse by Category</h2>
+        <a href="{% url 'marketplace:listings' %}" class="text-brand-700 text-sm font-semibold">See marketplace filters</a>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {% for item in category_summary %}
+            <a href="{% url 'marketplace:listings' %}?category={{ item.value }}" class="bg-white rounded-xl border border-slate-200 p-5 hover:border-brand-300 transition">
+                <p class="font-semibold">{{ item.label }}</p>
+                <p class="text-sm text-slate-500 mt-1">{{ item.total }} active listings</p>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-6 pb-16">
+    <div class="flex items-center justify-between mb-5">
+        <h2 class="font-display text-2xl">Featured Listings</h2>
+        <a href="{% url 'marketplace:listings' %}" class="text-brand-700 text-sm font-semibold">View all</a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
+        {% for row in featured_rows %}
+            {% with item=row.listing cover=row.cover_image suggestion=row.suggestion %}
+            <article class="group bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                <a href="{% url 'marketplace:listing_detail' item.pk %}" class="block">
+                    {% if cover %}
+                        <img loading="lazy" src="{{ cover.thumbnail.url|default:cover.image.url }}" alt="{{ item.title }}" class="w-full aspect-[4/3] object-cover">
+                    {% else %}
+                        <img loading="lazy" src="{% static 'img/produce-placeholder.svg' %}" alt="{{ item.title }}" class="w-full aspect-[4/3] object-cover">
+                    {% endif %}
+                </a>
+                <div class="p-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs text-slate-500">{{ item.get_category_display }}</p>
+                        {% if item.farmer.verification_status == 'approved' %}
+                            <span class="inline-flex items-center rounded-full bg-emerald-100 px-2 py-1 text-[11px] font-semibold text-emerald-800">Verified Farmer</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="font-display text-xl mt-1 line-clamp-1">{{ item.title }}</h3>
+                    <p class="text-xs text-slate-500 mt-1">{{ item.location }}</p>
+                    <p class="text-sm text-slate-600 mt-2 line-clamp-2">{{ item.description|truncatechars:110 }}</p>
+
+                    <div class="mt-3 text-sm">
+                        <p class="font-semibold text-brand-700">GHS {{ item.price_per_unit }}/{{ item.unit }}</p>
+                        {% if suggestion %}
+                            <p class="text-xs text-emerald-700">Suggested: GHS {{ suggestion.min_price }} - {{ suggestion.max_price }}</p>
+                        {% else %}
+                            <p class="text-xs text-slate-500">Suggested: no market data yet</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-2 flex items-center justify-between text-xs">
+                        {% if item.status == 'available' and item.quantity_available > 0 %}
+                            <span class="font-semibold text-emerald-700">Available</span>
+                        {% else %}
+                            <span class="font-semibold text-rose-700">Unavailable</span>
+                        {% endif %}
+                        <span class="text-slate-500">{{ item.created_at|date:'M d, Y' }}</span>
+                    </div>
+
+                    <a href="{% url 'marketplace:listing_detail' item.pk %}" class="inline-block mt-4 w-full text-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors group-hover:bg-brand-700">View Details</a>
+                </div>
+            </article>
+            {% endwith %}
+        {% empty %}
+            <p class="text-slate-600 col-span-full">No featured listings yet. Administrators can mark products as featured from the admin dashboard.</p>
+        {% endfor %}
+    </div>
+
+    {% if featured_page.has_other_pages %}
+        <div class="mt-6 flex items-center justify-center gap-2">
+            {% if featured_page.has_previous %}
+                <a href="?featured_page={{ featured_page.previous_page_number }}" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">Previous</a>
+            {% endif %}
+            <span class="rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700">Page {{ featured_page.number }} of {{ featured_page.paginator.num_pages }}</span>
+            {% if featured_page.has_next %}
+                <a href="?featured_page={{ featured_page.next_page_number }}" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">Next</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+
+<section class="max-w-7xl mx-auto px-6 pb-16">
+    <div class="flex items-center justify-between mb-5">
+        <h2 class="font-display text-2xl">Recent Listings</h2>
+        <a href="{% url 'marketplace:listings' %}" class="text-brand-700 text-sm font-semibold">Open Marketplace</a>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+        <table class="w-full min-w-[760px] text-sm">
+            <thead class="bg-slate-50 text-slate-500">
+                <tr>
+                    <th class="text-left px-5 py-3">Produce</th>
+                    <th class="text-left px-5 py-3">Category</th>
+                    <th class="text-left px-5 py-3">Location</th>
+                    <th class="text-left px-5 py-3">Farmer</th>
+                    <th class="text-left px-5 py-3">Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in recent_listings %}
+                    <tr class="border-t border-slate-100">
+                        <td class="px-5 py-3"><a class="font-semibold text-slate-800" href="{% url 'marketplace:listing_detail' item.pk %}">{{ item.title }}</a></td>
+                        <td class="px-5 py-3">{{ item.get_category_display }}</td>
+                        <td class="px-5 py-3">{{ item.location }}</td>
+                        <td class="px-5 py-3">{{ item.farmer.full_name }}</td>
+                        <td class="px-5 py-3 text-brand-700 font-semibold">GHS {{ item.price_per_unit }}/{{ item.unit }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="px-5 py-5 text-slate-500">No recent listings yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-6 pb-16">
+    <div class="grid lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-emerald-50 border border-emerald-200 rounded-2xl p-7">
+            <p class="text-xs uppercase tracking-[0.2em] text-emerald-700">Trust & Verification</p>
+            <h2 class="font-display text-3xl mt-2 text-emerald-900">Safer transactions through verified farmers and buyers.</h2>
+            <p class="text-sm text-emerald-900/80 mt-3">Approved accounts gain full interaction rights. This protects both sides and keeps marketplace engagements more accountable and reliable.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-7">
+            <h3 class="font-display text-2xl">Get Started</h3>
+            <p class="text-sm text-slate-600 mt-2">Choose your role and build trusted market relationships.</p>
+            <div class="mt-5 space-y-3">
+                <a href="{% url 'accounts:signup' %}" class="block w-full text-center bg-brand-700 text-white px-5 py-3 rounded-xl font-semibold">I am a Farmer</a>
+                <a href="{% url 'accounts:signup' %}" class="block w-full text-center border border-slate-300 px-5 py-3 rounded-xl font-semibold text-slate-700">I am a Buyer</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

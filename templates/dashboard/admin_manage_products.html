@@ -1,0 +1,72 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Manage Products{% endblock %}
+{% block page_title %}Manage Products{% endblock %}
+
+{% block dashboard_content %}
+<div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+    <table class="w-full min-w-[1360px] text-sm">
+        <thead class="bg-slate-50 text-slate-500">
+            <tr>
+                <th class="px-4 py-3 text-left">Product</th>
+                <th class="px-4 py-3 text-left">Farmer</th>
+                <th class="px-4 py-3 text-left">Category</th>
+                <th class="px-4 py-3 text-left">Price</th>
+                <th class="px-4 py-3 text-left">Quantity</th>
+                <th class="px-4 py-3 text-left">Status</th>
+                <th class="px-4 py-3 text-left">Visibility</th>
+                <th class="px-4 py-3 text-left">Feature Request</th>
+                <th class="px-4 py-3 text-left">Featured</th>
+                <th class="px-4 py-3 text-left">Created</th>
+                <th class="px-4 py-3 text-left">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for listing in listings %}
+                <tr class="border-b border-slate-100">
+                    <td class="px-4 py-3">
+                        <a href="{% url 'marketplace:listing_detail' listing.pk %}" class="font-semibold text-slate-800">{{ listing.title }}</a>
+                    </td>
+                    <td class="px-4 py-3">{{ listing.farmer.full_name }}</td>
+                    <td class="px-4 py-3">{{ listing.get_category_display }}</td>
+                    <td class="px-4 py-3">GHS {{ listing.price_per_unit }}/{{ listing.unit }}</td>
+                    <td class="px-4 py-3">{{ listing.quantity_available }} {{ listing.unit }}</td>
+                    <td class="px-4 py-3">{{ listing.get_status_display }}</td>
+                    <td class="px-4 py-3">{% if listing.is_active %}<span class="text-emerald-700">Active</span>{% else %}<span class="text-slate-500">Inactive</span>{% endif %}</td>
+                    <td class="px-4 py-3">
+                        {% if listing.feature_requested %}
+                            <span class="text-amber-700 font-semibold">Requested</span>
+                        {% else %}
+                            <span class="text-slate-500">No request</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">
+                        {% if listing.is_featured %}
+                            <span class="text-emerald-700 font-semibold">Featured</span>
+                        {% else %}
+                            <span class="text-slate-500">Not featured</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">{{ listing.created_at|date:'M d, Y' }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <form method="post" action="{% url 'dashboard:admin_toggle_product' listing.pk %}" class="inline">
+                            {% csrf_token %}
+                            <button class="px-3 py-1 rounded bg-amber-600 text-white">{% if listing.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                        </form>
+                        <form method="post" action="{% url 'dashboard:admin_toggle_featured_product' listing.pk %}" class="inline ml-2">
+                            {% csrf_token %}
+                            <button class="px-3 py-1 rounded bg-indigo-600 text-white">{% if listing.is_featured %}Unmark Featured{% else %}Mark Featured{% endif %}</button>
+                        </form>
+                        <form method="post" action="{% url 'dashboard:admin_delete_product' listing.pk %}" class="inline ml-2">
+                            {% csrf_token %}
+                            <button class="px-3 py-1 rounded bg-rose-600 text-white">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="11" class="px-4 py-6 text-center text-slate-500">No listings found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Profile{% endblock %}
+{% block page_title %}Profile Settings{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-3xl bg-white rounded-2xl p-6 shadow-sm">
+    <div class="mb-5 grid md:grid-cols-3 gap-3">
+        <div class="rounded-lg bg-slate-50 p-3">
+            <p class="text-xs text-slate-500">Full Name</p>
+            <p class="text-sm font-semibold">{{ request.user.full_name }}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 p-3">
+            <p class="text-xs text-slate-500">Role</p>
+            <p class="text-sm font-semibold">{{ request.user.get_role_display }}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 p-3">
+            <p class="text-xs text-slate-500">Verification</p>
+            <p class="text-sm font-semibold">{{ request.user.get_verification_status_display }}</p>
+        </div>
+    </div>
+
+    <form method="post" class="grid md:grid-cols-2 gap-4">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="md:col-span-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{{ form.non_field_errors|striptags }}</div>
+        {% endif %}
+        {% for field in form %}
+            <div>
+                <label class="text-sm font-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+            </div>
+        {% endfor %}
+        <div class="md:col-span-2">
+            <button class="bg-accent text-white px-5 py-2 rounded-lg">Save changes</button>
+        </div>
+    </form>
+</div>
+<script>
+    document.querySelectorAll('input').forEach((el) => {
+        el.classList.add('mt-1', 'w-full', 'rounded-lg', 'border', 'border-slate-300', 'px-3', 'py-2');
+    });
+</script>
+{% endblock %}

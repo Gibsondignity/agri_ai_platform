@@ -1,0 +1,27 @@
+body {
+  background-image: radial-gradient(circle at 10% 20%, rgba(46, 125, 50, 0.08), transparent 35%),
+    radial-gradient(circle at 80% 10%, rgba(155, 108, 59, 0.1), transparent 25%);
+}
+
+.hero-pattern {
+  background-image: linear-gradient(120deg, rgba(46, 125, 50, 0.95), rgba(31, 90, 36, 0.85)),
+    url("https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1400&q=80");
+  background-size: cover;
+  background-position: center;
+}
+
+.fade-up {
+  animation: fadeUp 650ms ease-out both;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

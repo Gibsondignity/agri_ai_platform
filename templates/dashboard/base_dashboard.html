@@ -1,0 +1,106 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Dashboard{% endblock %} | AgriLink Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ["Sora", "sans-serif"],
+                        body: ["Manrope", "sans-serif"]
+                    },
+                    colors: {
+                        panel: "#0f172a",
+                        accent: "#2e7d32"
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body class="font-body bg-slate-100 text-slate-900">
+    <div class="min-h-screen flex">
+        <aside class="w-72 bg-panel text-slate-200 hidden lg:block">
+            <div class="p-6 border-b border-slate-700">
+                <h1 class="font-display text-2xl">AgriLink</h1>
+                <p class="text-xs text-slate-400 mt-1">Market Intelligence Hub</p>
+            </div>
+            <nav class="p-4 space-y-2 text-sm">
+                {% if request.user.is_staff or request.user.is_superuser %}
+                    <a href="{% url 'dashboard:admin_dashboard' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Dashboard</a>
+                    <a href="{% url 'dashboard:admin_manage_users' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Manage Users</a>
+                    <a href="{% url 'dashboard:admin_pending_verifications' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Pending Verifications</a>
+                    <a href="{% url 'dashboard:admin_manage_products' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Manage Products</a>
+                    <a href="{% url 'dashboard:admin_manage_categories' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Manage Categories</a>
+                    <a href="{% url 'dashboard:admin_manage_price_data' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Manage Price Data</a>
+                    <a href="{% url 'pricing:ai_evidence' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">AI Evidence</a>
+                    <a href="{% url 'dashboard:admin_reports' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">AI Insights</a>
+                    <a href="{% url 'dashboard:admin_manage_inquiries' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Manage Inquiries</a>
+                    <a href="{% url 'dashboard:admin_reports' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Reports</a>
+                    <a href="{% url 'accounts:verification_queue' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">User Verification</a>
+                    <a href="{% url 'accounts:logout' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Logout</a>
+                {% elif request.user.is_farmer %}
+                    <a href="{% url 'dashboard:farmer_dashboard' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Dashboard</a>
+                    <a href="{% url 'marketplace:farmer_listings' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">My Listings</a>
+                    <a href="{% url 'marketplace:create_listing' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Add Product</a>
+                    <a href="{% url 'inquiries:my_inquiries' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Inquiries</a>
+                    <a href="{% url 'marketplace:farmer_price_suggestions' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Price Suggestions</a>
+                    <a href="{% url 'marketplace:farmer_price_suggestions' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">AI Insights</a>
+                    <a href="{% url 'accounts:profile' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Profile</a>
+                    <a href="{% url 'accounts:logout' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Logout</a>
+                {% elif request.user.is_buyer %}
+                    <a href="{% url 'dashboard:buyer_dashboard' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Dashboard</a>
+                    <a href="{% url 'marketplace:listings' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Browse Products</a>
+                    <a href="{% url 'marketplace:buyer_saved_viewed_products' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Saved/Viewed Products</a>
+                    <a href="{% url 'inquiries:my_inquiries' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">My Inquiries</a>
+                    <a href="{% url 'accounts:profile' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Profile</a>
+                    <a href="{% url 'accounts:logout' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Logout</a>
+                {% else %}
+                    <a href="{% url 'dashboard:overview' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Dashboard</a>
+                    <a href="{% url 'inquiries:my_inquiries' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Inquiries</a>
+                    <a href="{% url 'pricing:price_intelligence' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Price Intelligence</a>
+                    <a href="{% url 'accounts:profile' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Profile</a>
+                    <a href="{% url 'accounts:logout' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Logout</a>
+                {% endif %}
+                <a href="{% url 'marketplace:listings' %}" class="block rounded-lg px-4 py-3 hover:bg-slate-800">Public Marketplace</a>
+            </nav>
+        </aside>
+
+        <section class="flex-1">
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h2 class="font-display text-xl">{% block page_title %}Dashboard{% endblock %}</h2>
+                    <p class="text-xs text-slate-500">Welcome, {{ request.user.get_full_name|default:request.user.username }}</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-700">
+                        {{ request.user.get_role_display }} • {{ request.user.get_verification_status_display }}
+                    </span>
+                </div>
+            </header>
+
+            <main class="p-6">
+                {% if messages %}
+                    <div class="space-y-2 mb-4">
+                        {% for message in messages %}
+                            <div class="rounded-lg px-4 py-3 text-sm {% if message.tags == 'error' %}bg-red-50 text-red-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% block dashboard_content %}{% endblock %}
+            </main>
+        </section>
+    </div>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

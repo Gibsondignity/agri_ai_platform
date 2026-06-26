@@ -1,0 +1,98 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}User Verification{% endblock %}
+{% block page_title %}User Verification Queue{% endblock %}
+
+{% block dashboard_content %}
+<div class="bg-white rounded-xl p-5 shadow-sm mb-5">
+    <form method="get" class="flex gap-3">
+        <input
+            type="text"
+            name="q"
+            value="{{ search }}"
+            placeholder="Search pending users by name, email, phone, location"
+            class="flex-1 rounded-lg border border-slate-300 px-4 py-2"
+        >
+        <button class="bg-accent text-white px-5 py-2 rounded-lg">Search</button>
+    </form>
+</div>
+
+<section class="bg-white rounded-xl shadow-sm overflow-x-auto mb-6">
+    <div class="px-5 py-4 border-b border-slate-100">
+        <h3 class="font-display text-lg">Pending Requests</h3>
+    </div>
+    <table class="w-full min-w-[980px] text-sm">
+        <thead class="bg-slate-50 text-slate-500">
+            <tr>
+                <th class="px-4 py-3 text-left">Full Name</th>
+                <th class="px-4 py-3 text-left">Email</th>
+                <th class="px-4 py-3 text-left">Phone</th>
+                <th class="px-4 py-3 text-left">Role</th>
+                <th class="px-4 py-3 text-left">Location</th>
+                <th class="px-4 py-3 text-left">Date Joined</th>
+                <th class="px-4 py-3 text-left">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in pending_users %}
+                <tr class="border-b border-slate-100">
+                    <td class="px-4 py-3">{{ account.full_name }}</td>
+                    <td class="px-4 py-3">{{ account.email }}</td>
+                    <td class="px-4 py-3">{{ account.phone_number }}</td>
+                    <td class="px-4 py-3">{{ account.get_role_display }}</td>
+                    <td class="px-4 py-3">{{ account.location|default:'-' }}</td>
+                    <td class="px-4 py-3">{{ account.date_joined|date:'M d, Y H:i' }}</td>
+                    <td class="px-4 py-3">
+                        <form method="post" action="{% url 'accounts:update_verification_status' account.id 'approve' %}" class="inline">
+                            {% csrf_token %}
+                            <button class="px-3 py-1 rounded bg-emerald-600 text-white">Approve</button>
+                        </form>
+                        <form method="post" action="{% url 'accounts:update_verification_status' account.id 'reject' %}" class="inline ml-2">
+                            {% csrf_token %}
+                            <button class="px-3 py-1 rounded bg-rose-600 text-white">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">No pending users.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="bg-white rounded-xl shadow-sm overflow-x-auto">
+    <div class="px-5 py-4 border-b border-slate-100">
+        <h3 class="font-display text-lg">Recently Reviewed Users</h3>
+    </div>
+    <table class="w-full min-w-[860px] text-sm">
+        <thead class="bg-slate-50 text-slate-500">
+            <tr>
+                <th class="px-4 py-3 text-left">Full Name</th>
+                <th class="px-4 py-3 text-left">Role</th>
+                <th class="px-4 py-3 text-left">Status</th>
+                <th class="px-4 py-3 text-left">Email</th>
+                <th class="px-4 py-3 text-left">Joined</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in reviewed_users %}
+                <tr class="border-b border-slate-100">
+                    <td class="px-4 py-3">{{ account.full_name }}</td>
+                    <td class="px-4 py-3">{{ account.get_role_display }}</td>
+                    <td class="px-4 py-3">
+                        {% if account.verification_status == 'approved' %}
+                            <span class="text-emerald-700 font-semibold">Approved</span>
+                        {% else %}
+                            <span class="text-rose-700 font-semibold">Rejected</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">{{ account.email }}</td>
+                    <td class="px-4 py-3">{{ account.date_joined|date:'M d, Y' }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No reviewed users yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

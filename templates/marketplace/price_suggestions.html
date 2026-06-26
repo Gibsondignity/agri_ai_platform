@@ -1,0 +1,81 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Price Suggestions{% endblock %}
+{% block page_title %}Price Suggestions{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid md:grid-cols-3 gap-4 mb-5">
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-slate-500">Total Products</p>
+        <p class="font-display text-3xl mt-2">{{ summary.total_products }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-slate-500">With Suggestions</p>
+        <p class="font-display text-3xl mt-2">{{ summary.with_suggestions }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-slate-500">Missing Data</p>
+        <p class="font-display text-3xl mt-2">{{ summary.without_suggestions }}</p>
+    </div>
+</div>
+
+<div class="grid md:grid-cols-4 gap-4 mb-5">
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+        <p class="text-xs text-amber-700">Below Market</p>
+        <p class="font-display text-2xl mt-2 text-amber-900">{{ summary.status_summary.below_market }}</p>
+    </div>
+    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+        <p class="text-xs text-emerald-700">Within Market</p>
+        <p class="font-display text-2xl mt-2 text-emerald-900">{{ summary.status_summary.within_market }}</p>
+    </div>
+    <div class="bg-rose-50 border border-rose-200 rounded-xl p-4">
+        <p class="text-xs text-rose-700">Above Market</p>
+        <p class="font-display text-2xl mt-2 text-rose-900">{{ summary.status_summary.above_market }}</p>
+    </div>
+    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+        <p class="text-xs text-slate-600">No Data Available</p>
+        <p class="font-display text-2xl mt-2 text-slate-900">{{ summary.status_summary.no_data }}</p>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+    <table class="w-full min-w-[900px] text-sm">
+        <thead class="bg-slate-50 text-slate-500">
+            <tr>
+                <th class="px-4 py-3 text-left">Product</th>
+                <th class="px-4 py-3 text-left">Current Price</th>
+                <th class="px-4 py-3 text-left">Suggested Range</th>
+                <th class="px-4 py-3 text-left">Average</th>
+                <th class="px-4 py-3 text-left">Median</th>
+                <th class="px-4 py-3 text-left">Samples</th>
+                <th class="px-4 py-3 text-left">Status</th>
+                <th class="px-4 py-3 text-left">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in listing_suggestions %}
+                <tr class="border-b border-slate-100">
+                    <td class="px-4 py-3">{{ entry.listing.title }}</td>
+                    <td class="px-4 py-3">GHS {{ entry.listing.price_per_unit }}/{{ entry.listing.unit }}</td>
+                    <td class="px-4 py-3">
+                        {% if entry.suggestion %}
+                            GHS {{ entry.suggestion.min_price }} - GHS {{ entry.suggestion.max_price }}
+                        {% else %}
+                            <span class="text-slate-500">No market data</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">{% if entry.suggestion %}GHS {{ entry.suggestion.historical_average_price }}{% else %}-{% endif %}</td>
+                    <td class="px-4 py-3">{% if entry.suggestion %}GHS {{ entry.suggestion.historical_median_price }}{% else %}-{% endif %}</td>
+                    <td class="px-4 py-3">{% if entry.suggestion %}{{ entry.suggestion.records_used }}{% else %}-{% endif %}</td>
+                    <td class="px-4 py-3">
+                        <span class="inline-flex rounded-full px-2 py-1 text-xs font-semibold {% if entry.intelligence.status.code == 'below_market' %}bg-amber-100 text-amber-800{% elif entry.intelligence.status.code == 'above_market' %}bg-rose-100 text-rose-800{% elif entry.intelligence.status.code == 'within_market' %}bg-emerald-100 text-emerald-800{% else %}bg-slate-200 text-slate-700{% endif %}">{{ entry.intelligence.status.label }}</span>
+                    </td>
+                    <td class="px-4 py-3"><a href="{% url 'marketplace:farmer_listing_detail' entry.listing.pk %}" class="text-accent font-semibold">View Product</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">No products available yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

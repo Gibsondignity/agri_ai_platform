@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | AgriLink Intelligence{% endblock %}
+
+{% block content %}
+<section class="max-w-xl mx-auto px-6 py-16">
+    <div class="bg-white rounded-2xl shadow-soft p-8">
+        <h1 class="font-display text-3xl">Welcome back</h1>
+        <p class="text-sm text-slate-600 mt-2">Access your farmer or buyer dashboard.</p>
+        <form method="post" class="mt-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label for="id_username" class="text-sm font-medium">Username</label>
+                <input type="text" name="username" id="id_username" class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-2" required>
+            </div>
+            <div>
+                <label for="id_password" class="text-sm font-medium">Password</label>
+                <input type="password" name="password" id="id_password" class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-2" required>
+            </div>
+            <button class="w-full bg-brand-700 text-white py-3 rounded-xl font-semibold">Sign in</button>
+        </form>
+        <p class="text-sm text-slate-600 mt-4">No account? <a class="text-brand-700 font-semibold" href="{% url 'accounts:signup' %}">Create one</a></p>
+    </div>
+</section>
+{% endblock %}

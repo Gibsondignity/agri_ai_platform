@@ -1,0 +1,79 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Manage Price Data{% endblock %}
+{% block page_title %}Manage Price Data{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid lg:grid-cols-3 gap-5">
+    <section class="lg:col-span-2 bg-white rounded-xl shadow-sm overflow-x-auto">
+        <div class="px-4 pt-4">
+            <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                Defense flow: add historical prices here, then ask a farmer to list a product and open the AI Evidence page to show the exact records and calculations used.
+                <p class="text-xs mt-1 text-emerald-800">Quick demo seed: <strong>python manage.py seed_price_data --months 8</strong></p>
+            </div>
+        </div>
+        <table class="w-full min-w-[980px] text-sm">
+            <thead class="bg-slate-50 text-slate-500">
+                <tr>
+                    <th class="px-4 py-3 text-left">Product</th>
+                    <th class="px-4 py-3 text-left">Category</th>
+                    <th class="px-4 py-3 text-left">Market</th>
+                    <th class="px-4 py-3 text-left">Date</th>
+                    <th class="px-4 py-3 text-left">Avg</th>
+                    <th class="px-4 py-3 text-left">Min</th>
+                    <th class="px-4 py-3 text-left">Max</th>
+                    <th class="px-4 py-3 text-left">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                    <tr class="border-b border-slate-100">
+                        <td class="px-4 py-3">{{ record.product_name }}</td>
+                        <td class="px-4 py-3">{{ record.category }}</td>
+                        <td class="px-4 py-3">{{ record.market_location }}</td>
+                        <td class="px-4 py-3">{{ record.date_recorded }}</td>
+                        <td class="px-4 py-3">GHS {{ record.average_price }}</td>
+                        <td class="px-4 py-3">GHS {{ record.minimum_price }}</td>
+                        <td class="px-4 py-3">GHS {{ record.maximum_price }}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <a href="{% url 'dashboard:admin_edit_price_data' record.pk %}" class="text-slate-700 font-semibold">Edit</a>
+                            <form method="post" action="{% url 'dashboard:admin_delete_price_data' record.pk %}" class="inline ml-3">
+                                {% csrf_token %}
+                                <button class="text-rose-700 font-semibold">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">No price data yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <section class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="flex items-center justify-between gap-3">
+            <h3 class="font-display text-xl">{% if editing_record %}Edit Price Record{% else %}Add Price Record{% endif %}</h3>
+            {% if editing_record %}
+                <a href="{% url 'dashboard:admin_manage_price_data' %}" class="text-sm font-semibold text-slate-600">Cancel</a>
+            {% endif %}
+        </div>
+        <form method="post" class="mt-4 space-y-4">
+            {% csrf_token %}
+            {% for field in form %}
+                <div>
+                    <label class="text-sm font-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <p class="text-xs text-rose-600 mt-1">{{ field.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button class="bg-accent text-white px-4 py-2 rounded-lg">{% if editing_record %}Update Price Data{% else %}Save Price Data{% endif %}</button>
+        </form>
+    </section>
+</div>
+<script>
+    document.querySelectorAll('input, select').forEach((el) => {
+        el.classList.add('mt-1', 'w-full', 'rounded-lg', 'border', 'border-slate-300', 'px-3', 'py-2');
+    });
+</script>
+{% endblock %}

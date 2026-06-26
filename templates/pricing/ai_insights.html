@@ -1,0 +1,91 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}AI Price Intelligence Evidence{% endblock %}
+{% block page_title %}AI Price Intelligence Evidence{% endblock %}
+
+{% block dashboard_content %}
+<section class="bg-white rounded-xl p-5 shadow-sm">
+    <div class="flex items-start justify-between gap-4">
+        <div>
+            <p class="text-xs text-slate-500">Product Selected</p>
+            <h3 class="font-display text-2xl mt-1">{{ listing.title }}</h3>
+            <p class="text-sm text-slate-600 mt-1">{{ listing.get_category_display }} • {{ listing.location }} • Farmer: {{ listing.farmer.full_name|default:listing.farmer.username }}</p>
+        </div>
+        <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold {% if intelligence.status.code == 'below_market' %}bg-amber-100 text-amber-800{% elif intelligence.status.code == 'above_market' %}bg-rose-100 text-rose-800{% elif intelligence.status.code == 'within_market' %}bg-emerald-100 text-emerald-800{% else %}bg-slate-200 text-slate-700{% endif %}">{{ intelligence.status.label }}</span>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-4 mt-5 text-sm">
+        <div class="rounded-lg bg-slate-50 p-4">
+            <p class="text-xs text-slate-500">Farmer Listed Price</p>
+            <p class="font-semibold">GHS {{ listing.price_per_unit }}/{{ listing.unit }}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 p-4">
+            <p class="text-xs text-slate-500">Number of Records Analyzed</p>
+            <p class="font-semibold">{{ intelligence.records_used }}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 p-4">
+            <p class="text-xs text-slate-500">Market Location Used</p>
+            <p class="font-semibold">{{ intelligence.market_location_used|default:'-' }}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 p-4">
+            <p class="text-xs text-slate-500">Minimum Price</p>
+            <p class="font-semibold">{% if intelligence.has_data %}GHS {{ intelligence.historical_min_price }}{% else %}-{% endif %}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 p-4">
+            <p class="text-xs text-slate-500">Maximum Price</p>
+            <p class="font-semibold">{% if intelligence.has_data %}GHS {{ intelligence.historical_max_price }}{% else %}-{% endif %}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 p-4">
+            <p class="text-xs text-slate-500">Average Price</p>
+            <p class="font-semibold">{% if intelligence.has_data %}GHS {{ intelligence.historical_average_price }}{% else %}-{% endif %}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 p-4">
+            <p class="text-xs text-slate-500">Median Price</p>
+            <p class="font-semibold">{% if intelligence.has_data %}GHS {{ intelligence.historical_median_price }}{% else %}-{% endif %}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 p-4">
+            <p class="text-xs text-slate-500">Suggested Minimum Price</p>
+            <p class="font-semibold">{% if intelligence.has_data %}GHS {{ intelligence.suggested_min_price }}{% else %}-{% endif %}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 p-4">
+            <p class="text-xs text-slate-500">Suggested Maximum Price</p>
+            <p class="font-semibold">{% if intelligence.has_data %}GHS {{ intelligence.suggested_max_price }}{% else %}-{% endif %}</p>
+        </div>
+    </div>
+
+    <p class="text-xs text-slate-600 mt-4">Date range of historical records: {% if intelligence.date_range_start %}{{ intelligence.date_range_start|date:'M d, Y' }} to {{ intelligence.date_range_end|date:'M d, Y' }}{% else %}No matching historical date range{% endif %}</p>
+    <p class="text-sm mt-2 {% if intelligence.status.code == 'below_market' %}text-amber-900{% elif intelligence.status.code == 'above_market' %}text-rose-900{% elif intelligence.status.code == 'within_market' %}text-emerald-900{% else %}text-slate-700{% endif %}">{{ intelligence.explanation }}</p>
+</section>
+
+<section class="bg-white rounded-xl p-5 shadow-sm mt-5 overflow-x-auto">
+    <h3 class="font-display text-lg">Historical Data Used for Calculation</h3>
+    <table class="w-full min-w-[980px] text-sm mt-3">
+        <thead class="bg-slate-50 text-slate-500">
+            <tr>
+                <th class="px-3 py-2 text-left">Product Name</th>
+                <th class="px-3 py-2 text-left">Category</th>
+                <th class="px-3 py-2 text-left">Market Location</th>
+                <th class="px-3 py-2 text-left">Date Recorded</th>
+                <th class="px-3 py-2 text-left">Minimum Price</th>
+                <th class="px-3 py-2 text-left">Maximum Price</th>
+                <th class="px-3 py-2 text-left">Average Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in historical_records %}
+                <tr class="border-b border-slate-100">
+                    <td class="px-3 py-2">{{ row.product_name }}</td>
+                    <td class="px-3 py-2">{{ row.category }}</td>
+                    <td class="px-3 py-2">{{ row.market_location }}</td>
+                    <td class="px-3 py-2">{{ row.date_recorded|date:'Y-m-d' }}</td>
+                    <td class="px-3 py-2">GHS {{ row.minimum_price|floatformat:2 }}</td>
+                    <td class="px-3 py-2">GHS {{ row.maximum_price|floatformat:2 }}</td>
+                    <td class="px-3 py-2">GHS {{ row.average_price|floatformat:2 }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="px-3 py-5 text-center text-slate-500">No historical records matched this product yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

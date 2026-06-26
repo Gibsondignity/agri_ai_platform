@@ -1,0 +1,62 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Manage Categories{% endblock %}
+{% block page_title %}Manage Categories{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid lg:grid-cols-3 gap-5">
+    <section class="lg:col-span-2 bg-white rounded-xl shadow-sm overflow-x-auto">
+        <table class="w-full min-w-[860px] text-sm">
+            <thead class="bg-slate-50 text-slate-500">
+                <tr>
+                    <th class="px-4 py-3 text-left">Name</th>
+                    <th class="px-4 py-3 text-left">Slug</th>
+                    <th class="px-4 py-3 text-left">Active</th>
+                    <th class="px-4 py-3 text-left">Created</th>
+                    <th class="px-4 py-3 text-left">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                    <tr class="border-b border-slate-100">
+                        <td class="px-4 py-3">{{ category.name }}</td>
+                        <td class="px-4 py-3">{{ category.slug }}</td>
+                        <td class="px-4 py-3">{% if category.is_active %}<span class="text-emerald-700">Yes{% else %}<span class="text-slate-500">No{% endif %}</span></td>
+                        <td class="px-4 py-3">{{ category.created_at|date:'M d, Y' }}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <a href="{% url 'dashboard:admin_edit_category' category.pk %}" class="text-slate-700 font-semibold">Edit</a>
+                            <form method="post" action="{% url 'dashboard:admin_delete_category' category.pk %}" class="inline ml-3">
+                                {% csrf_token %}
+                                <button class="text-rose-700 font-semibold">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No categories yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <section class="bg-white rounded-xl p-5 shadow-sm">
+        <h3 class="font-display text-xl">Add Category</h3>
+        <form method="post" class="mt-4 space-y-4">
+            {% csrf_token %}
+            {% for field in form %}
+                <div>
+                    <label class="text-sm font-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <p class="text-xs text-rose-600 mt-1">{{ field.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button class="bg-accent text-white px-4 py-2 rounded-lg">Save Category</button>
+        </form>
+    </section>
+</div>
+<script>
+    document.querySelectorAll('input, textarea').forEach((el) => {
+        el.classList.add('mt-1', 'w-full', 'rounded-lg', 'border', 'border-slate-300', 'px-3', 'py-2');
+    });
+</script>
+{% endblock %}

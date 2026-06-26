@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Pending Approval | AgriLink Intelligence{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto px-6 py-16">
+    <div class="bg-white rounded-2xl shadow-soft p-8 border border-amber-200">
+        <p class="text-xs uppercase tracking-[0.2em] text-amber-600">Verification in progress</p>
+        <h1 class="font-display text-3xl mt-2">Your account is pending approval</h1>
+        <p class="text-slate-600 mt-4">An administrator will review your farmer or buyer profile shortly. Dashboard actions that require trust verification are currently restricted.</p>
+        <div class="mt-6 grid md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-amber-50 p-4">
+                <p class="text-sm font-semibold text-amber-700">Current Status</p>
+                <p class="text-sm text-amber-800 mt-1">{{ request.user.get_verification_status_display }}</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-4">
+                <p class="text-sm font-semibold text-slate-700">Account Role</p>
+                <p class="text-sm text-slate-800 mt-1">{{ request.user.get_role_display }}</p>
+            </div>
+        </div>
+        <div class="mt-8 flex flex-wrap gap-3">
+            <a href="{% url 'accounts:profile' %}" class="bg-brand-700 text-white px-5 py-3 rounded-xl font-semibold">Update Profile</a>
+            <a href="{% url 'marketplace:listings' %}" class="border border-slate-300 px-5 py-3 rounded-xl">Continue Browsing Listings</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

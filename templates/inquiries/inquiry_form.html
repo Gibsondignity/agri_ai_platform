@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Farmer | AgriLink{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto px-6 py-14">
+    <div class="bg-white rounded-2xl p-8 shadow-soft">
+        <h1 class="font-display text-3xl">Send Inquiry</h1>
+        <div class="mt-4 grid md:grid-cols-2 gap-3 text-sm">
+            <div class="rounded-xl bg-slate-50 p-3"><span class="text-slate-500">Product</span><p class="font-semibold">{{ listing.title }}</p></div>
+            <div class="rounded-xl bg-slate-50 p-3"><span class="text-slate-500">Buyer</span><p class="font-semibold">{{ request.user.full_name }}</p></div>
+            <div class="rounded-xl bg-slate-50 p-3"><span class="text-slate-500">Farmer</span><p class="font-semibold">{{ listing.farmer.full_name }}</p></div>
+            <div class="rounded-xl bg-slate-50 p-3"><span class="text-slate-500">Inquiry status</span><p class="font-semibold">Sent</p></div>
+        </div>
+        <form method="post" class="mt-5 space-y-4">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{{ form.non_field_errors|striptags }}</div>
+            {% endif %}
+            <div>
+                <label class="text-sm font-medium" for="{{ form.message.id_for_label }}">Message</label>
+                {{ form.message }}
+            </div>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <label class="text-sm font-medium" for="{{ form.quantity_interested.id_for_label }}">{{ form.quantity_interested.label }}</label>
+                    {{ form.quantity_interested }}
+                </div>
+                <div>
+                    <label class="text-sm font-medium" for="{{ form.preferred_contact_method.id_for_label }}">{{ form.preferred_contact_method.label }}</label>
+                    {{ form.preferred_contact_method }}
+                </div>
+            </div>
+            <p class="text-xs text-slate-500">Date sent will be recorded automatically once submitted.</p>
+            <button class="bg-brand-700 text-white px-5 py-3 rounded-xl font-semibold">Submit Inquiry</button>
+        </form>
+    </div>
+</section>
+<script>
+    document.querySelectorAll('textarea, input, select').forEach((el) => {
+        el.classList.add('mt-1', 'w-full', 'rounded-xl', 'border', 'border-slate-300', 'px-4', 'py-3');
+    });
+</script>
+{% endblock %}
