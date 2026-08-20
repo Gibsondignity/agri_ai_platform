@@ -4,13 +4,74 @@
 {% block page_title %}Manage Price Data{% endblock %}
 
 {% block dashboard_content %}
+<section class="rounded-3xl border border-slate-200 bg-white shadow-sm mb-5 overflow-hidden">
+    <div class="border-b border-slate-200 px-5 py-4">
+        <h3 class="font-display text-xl">Price Data Filters</h3>
+        <p class="mt-1 text-sm text-slate-500">Filter by product, category, market, recorded dates, and price bands. Export stays aligned with active filters.</p>
+    </div>
+    <form method="get" class="grid gap-4 p-5 lg:grid-cols-5">
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search Product</label>
+            <input type="text" name="q" value="{{ query }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm" placeholder="Maize, tomato...">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Category</label>
+            <input type="text" name="category" value="{{ category }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm" placeholder="Category">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Market Location</label>
+            <input type="text" name="market_location" value="{{ market_location }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm" placeholder="Accra market">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Recorded Date From</label>
+            <input type="date" name="date_from" value="{{ date_from }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Recorded Date To</label>
+            <input type="date" name="date_to" value="{{ date_to }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Min Price</label>
+            <input type="number" step="0.01" name="min_price" value="{{ min_price }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Max Price</label>
+            <input type="number" step="0.01" name="max_price" value="{{ max_price }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Average Price Min</label>
+            <input type="number" step="0.01" name="avg_min" value="{{ avg_min }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Average Price Max</label>
+            <input type="number" step="0.01" name="avg_max" value="{{ avg_max }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Sort</label>
+            <select name="sort" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+                <option value="highest_price" {% if sort == 'highest_price' %}selected{% endif %}>Highest Average Price</option>
+                <option value="lowest_price" {% if sort == 'lowest_price' %}selected{% endif %}>Lowest Average Price</option>
+            </select>
+        </div>
+        <div class="lg:col-span-5 flex flex-wrap items-end gap-3">
+            <button class="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700">Apply Filters</button>
+            <a href="{% url 'dashboard:admin_manage_price_data' %}" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Reset Filters</a>
+            <button type="submit" name="export" value="csv" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Export Results</button>
+        </div>
+    </form>
+</section>
+
+{% include 'dashboard/partials/results_toolbar.html' with page_obj=records record_label='price records' export_kind='csv' export_label='Export Results' %}
+
 <div class="grid lg:grid-cols-3 gap-5">
-    <section class="lg:col-span-2 bg-white rounded-xl shadow-sm overflow-x-auto">
+    <section class="lg:col-span-2 bg-white rounded-xl shadow-sm overflow-x-auto border border-slate-200">
         <div class="px-4 pt-4">
-            <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+            {% comment %} <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
                 Defense flow: add historical prices here, then ask a farmer to list a product and open the AI Evidence page to show the exact records and calculations used.
                 <p class="text-xs mt-1 text-emerald-800">Quick demo seed: <strong>python manage.py seed_price_data --months 8</strong></p>
-            </div>
+            </div> {% endcomment %}
         </div>
         <table class="w-full min-w-[980px] text-sm">
             <thead class="bg-slate-50 text-slate-500">
@@ -27,7 +88,7 @@
             </thead>
             <tbody>
                 {% for record in records %}
-                    <tr class="border-b border-slate-100">
+                    <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition">
                         <td class="px-4 py-3">{{ record.product_name }}</td>
                         <td class="px-4 py-3">{{ record.category }}</td>
                         <td class="px-4 py-3">{{ record.market_location }}</td>
@@ -44,12 +105,12 @@
                         </td>
                     </tr>
                 {% empty %}
-                    <tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">No price data yet.</td></tr>
+                    <tr><td colspan="8" class="px-6 py-10">{% include 'dashboard/partials/empty_state.html' with title='No price data matched the filters' description='Adjust the market, category, or date filters or add new price records using the form.' %}</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </section>
-    <section class="bg-white rounded-xl p-5 shadow-sm">
+    <section class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
         <div class="flex items-center justify-between gap-3">
             <h3 class="font-display text-xl">{% if editing_record %}Edit Price Record{% else %}Add Price Record{% endif %}</h3>
             {% if editing_record %}
@@ -71,6 +132,7 @@
         </form>
     </section>
 </div>
+{% include 'dashboard/partials/pagination.html' with page_obj=records %}
 <script>
     document.querySelectorAll('input, select').forEach((el) => {
         el.classList.add('mt-1', 'w-full', 'rounded-lg', 'border', 'border-slate-300', 'px-3', 'py-2');

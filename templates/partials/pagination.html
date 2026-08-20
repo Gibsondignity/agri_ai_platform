@@ -1,0 +1,85 @@
+{# Reusable pagination component #}
+{# Usage: Include this template and pass 'page_obj' #}
+
+{% if page_obj.has_other_pages %}
+<nav class="flex flex-col md:flex-row items-center justify-between mt-4 px-2">
+    {# Results Info #}
+    <div class="text-sm text-slate-600 mb-3 md:mb-0">
+        Showing <span class="font-medium">{{ page_obj.start_index }}</span> to <span class="font-medium">{{ page_obj.end_index }}</span> 
+        of <span class="font-medium">{{ paginator.count }}</span> results
+    </div>
+    
+    {# Page Numbers #}
+    <ul class="flex items-center gap-1">
+        {# Previous Page #}
+        {% if page_obj.has_previous %}
+        <li>
+            <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}"
+                class="px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">
+                ← Prev
+            </a>
+        </li>
+        {% else %}
+        <li>
+            <span class="px-3 py-1.5 rounded-lg text-sm text-slate-300">← Prev</span>
+        </li>
+        {% endif %}
+        
+        {# First Page #}
+        {% if page_obj.number > 3 %}
+        <li>
+            <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page=1"
+                class="px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">1</a>
+        </li>
+        {% if page_obj.number > 4 %}
+        <li>
+            <span class="px-2 py-1.5 text-slate-400">...</span>
+        </li>
+        {% endif %}
+        {% endif %}
+        
+        {# Numbered Pages #}
+        {% for num in page_obj.paginator.page_range %}
+            {% if num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+                {% if num == page_obj.number %}
+                <li>
+                    <span class="px-3 py-1.5 rounded-lg text-sm bg-emerald-600 text-white font-medium">{{ num }}</span>
+                </li>
+                {% else %}
+                <li>
+                    <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ num }}"
+                        class="px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+        
+        {# Last Page #}
+        {% if page_obj.number < page_obj.paginator.num_pages|add:'-2' %}
+        {% if page_obj.paginator.num_pages|add:'-3' > page_obj.number %}
+        <li>
+            <span class="px-2 py-1.5 text-slate-400">...</span>
+        </li>
+        {% endif %}
+        <li>
+            <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}"
+                class="px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">{{ page_obj.paginator.num_pages }}</a>
+        </li>
+        {% endif %}
+        
+        {# Next Page #}
+        {% if page_obj.has_next %}
+        <li>
+            <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}"
+                class="px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">
+                Next →
+            </a>
+        </li>
+        {% else %}
+        <li>
+            <span class="px-3 py-1.5 rounded-lg text-sm text-slate-300">Next →</span>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}

@@ -1,6 +1,13 @@
 {% load static %}
 
-<div class="mb-4 text-sm text-slate-500">{{ listing_rows|length }} listing{{ listing_rows|length|pluralize }} found.</div>
+<div class="mb-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between text-sm text-slate-500">
+    <span>Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ total_count }} product{{ total_count|pluralize }}.</span>
+    {% if selected_filters %}
+        <div class="flex flex-wrap gap-2">
+            {% for item in selected_filters %}<span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{{ item.label }}: {{ item.value }}</span>{% endfor %}
+        </div>
+    {% endif %}
+</div>
 <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
     {% for row in listing_rows %}
     {% with item=row.listing cover=row.cover_image suggestion=row.suggestion %}
@@ -45,3 +52,12 @@
         <div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-500">No listings match your search criteria.</div>
     {% endfor %}
 </div>
+{% if page_obj.has_other_pages %}
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-soft">
+    <span class="text-sm text-slate-600">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <div class="flex gap-2">
+        {% if page_obj.has_previous %}<a href="?q={{ query }}&category={{ category }}&location={{ location }}&min_price={{ min_price }}&max_price={{ max_price }}&availability={{ availability }}&sort={{ sort }}&page={{ page_obj.previous_page_number }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700">Previous</a>{% endif %}
+        {% if page_obj.has_next %}<a href="?q={{ query }}&category={{ category }}&location={{ location }}&min_price={{ min_price }}&max_price={{ max_price }}&availability={{ availability }}&sort={{ sort }}&page={{ page_obj.next_page_number }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700">Next</a>{% endif %}
+    </div>
+</div>
+{% endif %}

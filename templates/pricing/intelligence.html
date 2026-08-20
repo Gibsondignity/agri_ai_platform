@@ -19,6 +19,50 @@
     </div>
 </div>
 
+<section class="rounded-3xl border border-slate-200 bg-white shadow-sm mb-5 overflow-hidden">
+    <div class="border-b border-slate-200 px-5 py-4">
+        <h3 class="font-display text-xl">Price Intelligence Filters</h3>
+        <p class="mt-1 text-sm text-slate-500">Search recorded market data by product, category, market, and date range. Exports preserve the current slice.</p>
+    </div>
+    <form method="get" class="grid gap-4 p-5 lg:grid-cols-5">
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Product</label>
+            <input type="text" name="q" value="{{ query }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm" placeholder="Search produce">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Category</label>
+            <input type="text" name="category" value="{{ category }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm" placeholder="Category">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Market</label>
+            <input type="text" name="market" value="{{ market }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm" placeholder="Market location">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Date From</label>
+            <input type="date" name="date_from" value="{{ date_from }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Date To</label>
+            <input type="date" name="date_to" value="{{ date_to }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Sort</label>
+            <select name="sort" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Highest Average Price</option>
+            </select>
+        </div>
+        <div class="lg:col-span-2 flex flex-wrap items-end gap-3">
+            <button class="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700">Apply Filters</button>
+            <a href="{% url 'pricing:price_intelligence' %}" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Reset Filters</a>
+            <button type="submit" name="export" value="csv" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Export Results</button>
+        </div>
+    </form>
+</section>
+
+{% include 'dashboard/partials/results_toolbar.html' with page_obj=page_obj record_label='price records' export_kind='csv' export_label='Export Results' %}
+
 <div class="grid lg:grid-cols-2 gap-4">
     <section class="bg-white rounded-xl p-5 shadow-sm">
         <h3 class="font-display text-lg">Top Products by Mean Price</h3>
@@ -34,7 +78,7 @@
         </ul>
     </section>
 
-    <section class="bg-white rounded-xl p-5 shadow-sm overflow-x-auto">
+    <section class="bg-white rounded-xl p-5 shadow-sm overflow-x-auto border border-slate-200">
         <h3 class="font-display text-lg mb-3">Recent Price Records</h3>
         <table class="w-full text-sm min-w-[560px]">
             <thead>
@@ -47,7 +91,7 @@
             </thead>
             <tbody>
                 {% for row in recent_data %}
-                    <tr class="border-b border-slate-100">
+                    <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition">
                         <td class="py-2">{{ row.product_name }}</td>
                         <td class="py-2">{{ row.market_location }}</td>
                         <td class="py-2">{{ row.date_recorded }}</td>
@@ -55,11 +99,12 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="4" class="py-3 text-slate-500">No price history yet.</td>
+                        <td colspan="4" class="py-3 text-slate-500">No price history matched the active filters.</td>
                     </tr>
                 {% endfor %}
             </tbody>
         </table>
     </section>
 </div>
+{% include 'dashboard/partials/pagination.html' with page_obj=page_obj %}
 {% endblock %}

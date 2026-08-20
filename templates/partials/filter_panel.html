@@ -1,0 +1,232 @@
+{# Reusable filter panel #}
+{# Usage: Include this template and pass 'filter_form_url' #}
+{# Optional: 'show_search', 'show_date_filters', 'show_status_filter', etc. #}
+
+{% load static %}
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-4">
+    <form method="get" id="filter-form" class="space-y-4">
+        {# Hidden fields to preserve other parameters #}
+        {% if show_sort %}<input type="hidden" name="sort" value="{{ sort|default:'newest' }}">{% endif %}
+        
+        {# Search Row #}
+        {% if show_search %}
+        <div class="flex flex-col md:flex-row gap-3">
+            <div class="flex-1">
+                <label class="block text-xs font-medium text-slate-500 mb-1">Search</label>
+                <div class="relative">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" name="q" value="{{ query|default:'' }}" 
+                        placeholder="{{ search_placeholder|default:'Search...' }}"
+                        class="w-full pl-10 pr-4 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {# Filter Row #}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            {# Date Filters #}
+            {% if show_date_filters %}
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Start Date</label>
+                <input type="date" name="date_from" value="{{ date_from|default:'' }}"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">End Date</label>
+                <input type="date" name="date_to" value="{{ date_to|default:'' }}"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+            {% endif %}
+            
+            {# Category Filter #}
+            {% if show_category_filter %}
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Category</label>
+                <select name="category" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="">All Categories</option>
+                    {% if category_choices %}
+                        {% for choice in category_choices %}
+                        <option value="{{ choice.0 }}" {% if category == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            {% endif %}
+            
+            {# Status Filter #}
+            {% if show_status_filter %}
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Status</label>
+                <select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="">All Statuses</option>
+                    {% if status_choices %}
+                        {% for choice in status_choices %}
+                        <option value="{{ choice.0 }}" {% if status == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            {% endif %}
+            
+            {# Role Filter #}
+            {% if show_role_filter %}
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Role</label>
+                <select name="role" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="">All Roles</option>
+                    {% if role_choices %}
+                        {% for choice in role_choices %}
+                        <option value="{{ choice.0 }}" {% if role == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            {% endif %}
+            
+            {# Location Filter #}
+            {% if show_location_filter %}
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Location</label>
+                <input type="text" name="location" value="{{ location|default:'' }}" placeholder="Enter location..."
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+            {% endif %}
+            
+            {# Price Filters #}
+            {% if show_price_filters %}
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Min Price (GHS)</label>
+                <input type="number" name="min_price" value="{{ min_price|default:'' }}" placeholder="0"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Max Price (GHS)</label>
+                <input type="number" name="max_price" value="{{ max_price|default:'' }}" placeholder="Any"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+            {% endif %}
+            
+            {# Featured Filter #}
+            {% if show_featured_filter %}
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Featured</label>
+                <select name="featured" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="">All</option>
+                    <option value="yes" {% if featured == 'yes' %}selected{% endif %}>Featured Only</option>
+                    <option value="no" {% if featured == 'no' %}selected{% endif %}>Not Featured</option>
+                </select>
+            </div>
+            {% endif %}
+            
+            {# Verification Filter #}
+            {% if show_verification_filter %}
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Verification Status</label>
+                <select name="verification" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="">All</option>
+                    {% if verification_choices %}
+                        {% for choice in verification_choices %}
+                        <option value="{{ choice.0 }}" {% if verification == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            {% endif %}
+            
+            {# Farmer Filter #}
+            {% if show_farmer_filter %}
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Farmer</label>
+                <select name="farmer" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="">All Farmers</option>
+                    {% if farmers %}
+                        {% for farmer in farmers %}
+                        <option value="{{ farmer.id }}" {% if farmer_id == farmer.id|stringformat:'s' %}selected{% endif %}>{{ farmer.full_name }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            {% endif %}
+            
+            {# Buyer Filter #}
+            {% if show_buyer_filter %}
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Buyer</label>
+                <select name="buyer" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="">All Buyers</option>
+                    {% if buyers %}
+                        {% for buyer in buyers %}
+                        <option value="{{ buyer.id }}" {% if buyer_id == buyer.id|stringformat:'s' %}selected{% endif %}>{{ buyer.full_name }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            {% endif %}
+            
+            {# Product Filter #}
+            {% if show_product_filter %}
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Product</label>
+                <select name="product" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="">All Products</option>
+                    {% if products %}
+                        {% for product in products %}
+                        <option value="{{ product.id }}" {% if product_id == product.id|stringformat:'s' %}selected{% endif %}>{{ product.title }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            {% endif %}
+        </div>
+        
+        {# Sort Row #}
+        {% if show_sort %}
+        <div class="flex flex-col md:flex-row gap-3 items-end">
+            <div class="w-full md:w-48">
+                <label class="block text-xs font-medium text-slate-500 mb-1">Sort By</label>
+                <select name="sort" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                    <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+                    <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Name A-Z</option>
+                    <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>Name Z-A</option>
+                    <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Highest Price</option>
+                    <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Lowest Price</option>
+                    <option value="status" {% if sort == 'status' %}selected{% endif %}>Status</option>
+                </select>
+            </div>
+            
+            {# Action Buttons #}
+            <div class="flex gap-2">
+                <button type="submit" class="px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition">
+                    Apply Filters
+                </button>
+                <a href="?" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-200 transition">
+                    Clear
+                </a>
+                {% if show_export %}
+                <button type="submit" name="export" value="csv" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition">
+                    Export CSV
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="flex gap-2">
+            <button type="submit" class="px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition">
+                Apply Filters
+            </button>
+            <a href="?" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-200 transition">
+                Clear
+            </a>
+            {% if show_export %}
+            <button type="submit" name="export" value="csv" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition">
+                Export CSV
+            </button>
+            {% endif %}
+        </div>
+        {% endif %}
+    </form>
+</div>

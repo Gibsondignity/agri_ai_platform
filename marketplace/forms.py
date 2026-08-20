@@ -8,6 +8,14 @@ class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
 
+class MultipleImageField(forms.ImageField):
+    def clean(self, data, initial=None):
+        single_file_clean = super().clean
+        if isinstance(data, (list, tuple)):
+            return [single_file_clean(item, initial) for item in data]
+        return single_file_clean(data, initial)
+
+
 class ProduceListingForm(forms.ModelForm):
     class Meta:
         model = ProduceListing
@@ -37,7 +45,7 @@ class ProduceListingForm(forms.ModelForm):
             "is_active": "Visible in public marketplace",
         }
 
-    gallery_images = forms.ImageField(
+    gallery_images = MultipleImageField(
         required=False,
         widget=MultipleFileInput(attrs={"accept": "image/*"}),
         label="Upload Product Images",
@@ -60,6 +68,9 @@ class ProduceListingForm(forms.ModelForm):
         if len(uploaded_images) > 10:
             raise ValidationError("You can upload at most 10 images for a product.")
         return cleaned_data
+
+    def clean_gallery_images(self):
+        return self.files.getlist("gallery_images")
 
 
 class ProductCategoryForm(forms.ModelForm):

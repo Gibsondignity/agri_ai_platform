@@ -4,44 +4,76 @@
 {% block page_title %}Saved/Viewed Products{% endblock %}
 
 {% block dashboard_content %}
-<section class="bg-white rounded-xl p-5 shadow-sm mb-5">
-    <h3 class="font-display text-xl">Saved Products</h3>
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-        {% for item in saved_products %}
-            <article class="border border-slate-200 rounded-xl p-4">
-                <p class="text-xs text-slate-500">Saved {{ item.created_at|date:'M d, Y' }}</p>
-                <h4 class="font-semibold mt-1">{{ item.listing.title }}</h4>
-                <p class="text-xs text-slate-500 mt-1">{{ item.listing.location }} • {{ item.listing.get_category_display }}</p>
-                <p class="text-sm text-accent mt-2 font-semibold">GHS {{ item.listing.price_per_unit }}/{{ item.listing.unit }}</p>
-                <div class="mt-3 flex gap-3">
-                    <a href="{% url 'marketplace:listing_detail' item.listing.pk %}" class="text-sm font-semibold text-slate-700">View</a>
-                    <form method="post" action="{% url 'marketplace:toggle_saved_product' item.listing.pk %}">
+<section class="rounded-3xl border border-slate-200 bg-white shadow-sm mb-5 overflow-hidden">
+    <div class="border-b border-slate-200 px-5 py-4">
+        <h3 class="font-display text-xl">Saved and Viewed Filters</h3>
+        <p class="mt-1 text-sm text-slate-500">Filter buyer history by product search, category, and list type. Export keeps the current scope.</p>
+    </div>
+    <form method="get" class="grid gap-4 p-5 lg:grid-cols-4">
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
+            <input type="text" name="q" value="{{ search }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm" placeholder="Product or location">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Category</label>
+            <select name="category" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="">All categories</option>
+                {% for choice in category_choices %}<option value="{{ choice.0 }}" {% if category == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">List Type</label>
+            <select name="list_type" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="all" {% if list_type == 'all' %}selected{% endif %}>Saved and Viewed</option>
+                <option value="saved" {% if list_type == 'saved' %}selected{% endif %}>Saved Only</option>
+                <option value="viewed" {% if list_type == 'viewed' %}selected{% endif %}>Viewed Only</option>
+            </select>
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Sort</label>
+            <select name="sort" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="recent" {% if sort == 'recent' %}selected{% endif %}>Most Recent</option>
+                <option value="name" {% if sort == 'name' %}selected{% endif %}>Product A-Z</option>
+                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Highest Price</option>
+            </select>
+        </div>
+        <div class="lg:col-span-4 flex flex-wrap items-end gap-3">
+            <button class="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700">Apply Filters</button>
+            <a href="{% url 'marketplace:buyer_saved_viewed_products' %}" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Reset Filters</a>
+            <button type="submit" name="export" value="csv" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Export Results</button>
+        </div>
+    </form>
+</section>
+
+{% include 'dashboard/partials/results_toolbar.html' with page_obj=page_obj record_label=record_label export_kind='csv' export_label='Export Results' %}
+
+<section class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+    <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {% for entry in entries %}
+            <article class="border border-slate-200 rounded-2xl p-4 hover:shadow-md transition bg-slate-50/40">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {% if entry.entry_type == 'saved' %}bg-rose-100 text-rose-800{% else %}bg-sky-100 text-sky-800{% endif %}">{{ entry.entry_type|title }}</span>
+                    <p class="text-xs text-slate-500">{{ entry.timestamp|date:'M d, Y H:i' }}</p>
+                </div>
+                <h4 class="mt-3 font-semibold text-slate-900">{{ entry.listing.title }}</h4>
+                <p class="mt-1 text-xs text-slate-500">{{ entry.listing.location }} • {{ entry.listing.get_category_display }}</p>
+                <p class="mt-2 text-sm font-semibold text-accent">GHS {{ entry.listing.price_per_unit }}/{{ entry.listing.unit }}</p>
+                <p class="mt-1 text-xs text-slate-500">Farmer: {{ entry.listing.farmer.full_name }}</p>
+                <div class="mt-4 flex gap-3">
+                    <a href="{% url 'marketplace:listing_detail' entry.listing.pk %}" class="text-sm font-semibold text-slate-700">View</a>
+                    {% if entry.entry_type == 'saved' %}
+                    <form method="post" action="{% url 'marketplace:toggle_saved_product' entry.listing.pk %}">
                         {% csrf_token %}
-                        <input type="hidden" name="next" value="{{ request.path }}" />
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}" />
                         <button class="text-sm font-semibold text-rose-700">Remove</button>
                     </form>
+                    {% endif %}
                 </div>
             </article>
         {% empty %}
-            <p class="text-slate-500">No saved products yet.</p>
+            <div class="md:col-span-2 xl:col-span-3">{% include 'dashboard/partials/empty_state.html' with title='No saved or viewed items matched the filters' description='Browse more marketplace products or reset the current buyer history filters.' %}</div>
         {% endfor %}
     </div>
 </section>
-
-<section class="bg-white rounded-xl p-5 shadow-sm">
-    <h3 class="font-display text-xl">Viewed Products</h3>
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-        {% for item in viewed_products %}
-            <article class="border border-slate-200 rounded-xl p-4">
-                <p class="text-xs text-slate-500">Viewed {{ item.last_viewed_at|date:'M d, Y H:i' }}</p>
-                <h4 class="font-semibold mt-1">{{ item.listing.title }}</h4>
-                <p class="text-xs text-slate-500 mt-1">{{ item.listing.location }} • {{ item.listing.get_category_display }}</p>
-                <p class="text-sm text-accent mt-2 font-semibold">GHS {{ item.listing.price_per_unit }}/{{ item.listing.unit }}</p>
-                <a href="{% url 'marketplace:listing_detail' item.listing.pk %}" class="inline-block mt-3 text-sm font-semibold text-slate-700">Open</a>
-            </article>
-        {% empty %}
-            <p class="text-slate-500">No viewed products yet.</p>
-        {% endfor %}
-    </div>
-</section>
+{% include 'dashboard/partials/pagination.html' with page_obj=page_obj %}
 {% endblock %}

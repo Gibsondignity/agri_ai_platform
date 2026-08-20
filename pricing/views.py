@@ -1,12 +1,8 @@
-from datetime import datetime
-import csv
-
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count, Q
 from django.db.models.functions import TruncDate
-from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
-from django.core.paginator import Paginator
+from dashboard.utils import build_selected_filters, export_csv, paginate, parse_date
 
 from .models import AIInferenceLog, PriceData
 from .services import compute_price_summary, get_price_intelligence_for_product
@@ -14,24 +10,77 @@ from .services import compute_price_summary, get_price_intelligence_for_product
 
 @login_required
 def price_intelligence(request):
-	recent_data = PriceData.objects.all()[:30]
+	query = request.GET.get("q", "").strip()
+	category = request.GET.get("category", "").strip()
+	market = request.GET.get("market", "").strip()
+	date_from = parse_date(request.GET.get("date_from", "").strip())
+	date_to = parse_date(request.GET.get("date_to", "").strip())
+	sort = request.GET.get("sort", "newest").strip() or "newest"
+	recent_data = PriceData.objects.all()
+	if query:
+		recent_data = recent_data.filter(product_name__icontains=query)
+	if category:
+		recent_data = recent_data.filter(category__icontains=category)
+	if market:
+		recent_data = recent_data.filter(market_location__icontains=market)
+	if date_from:
+		recent_data = recent_data.filter(date_recorded__gte=date_from)
+	if date_to:
+		recent_data = recent_data.filter(date_recorded__lte=date_to)
+	if sort == "oldest":
+		recent_data = recent_data.order_by("date_recorded")
+	elif sort == "price_high":
+		recent_data = recent_data.order_by("-average_price", "-date_recorded")
+	else:
+		recent_data = recent_data.order_by("-date_recorded")
+	if request.GET.get("export") == "csv":
+		return export_csv(
+			"price_intelligence_export.csv",
+			["Product", "Category", "Market", "Date", "Average Price", "Min Price", "Max Price"],
+			[
+				[
+					row.product_name,
+					row.category,
+					row.market_location,
+					row.date_recorded.strftime("%Y-%m-%d"),
+					str(row.average_price),
+					str(row.minimum_price),
+					str(row.maximum_price),
+				]
+				for row in recent_data
+			],
+		)
+	page_obj = paginate(request, recent_data, per_page=12)
+	selected_filters = build_selected_filters(
+		[
+			("Product", query),
+			("Category", category),
+			("Market", market),
+			("Date From", request.GET.get("date_from", "")),
+			("Date To", request.GET.get("date_to", "")),
+			("Sort", sort.replace("_", " ").title()),
+		]
+	)
 	return render(
 		request,
 		"pricing/intelligence.html",
 		{
 			"summary": compute_price_summary(),
-			"recent_data": recent_data,
+			"recent_data": page_obj,
+			"page_obj": page_obj,
+			"total_count": recent_data.count(),
+			"record_label": "price records",
+			"export_kind": "csv",
+			"query": query,
+			"category": category,
+			"market": market,
+			"date_from": request.GET.get("date_from", ""),
+			"date_to": request.GET.get("date_to", ""),
+			"sort": sort,
+			"selected_filters": selected_filters,
+			"filter_count": len(selected_filters),
 		},
 	)
-
-
-def _parse_date(value):
-	if not value:
-		return None
-	try:
-		return datetime.strptime(value, "%Y-%m-%d").date()
-	except ValueError:
-		return None
 
 
 @login_required
@@ -41,8 +90,9 @@ def ai_evidence(request):
 
 	query = request.GET.get("q", "").strip()
 	feature = request.GET.get("feature", "").strip()
-	date_from = _parse_date(request.GET.get("date_from", "").strip())
-	date_to = _parse_date(request.GET.get("date_to", "").strip())
+	date_from = parse_date(request.GET.get("date_from", "").strip())
+	date_to = parse_date(request.GET.get("date_to", "").strip())
+	sort = request.GET.get("sort", "newest").strip() or "newest"
 
 	logs_qs = AIInferenceLog.objects.select_related("listing", "listing__farmer")
 	if query:
@@ -54,13 +104,16 @@ def ai_evidence(request):
 	if date_to:
 		logs_qs = logs_qs.filter(generated_at__date__lte=date_to)
 
-	logs_qs = logs_qs.order_by("-generated_at")
+	if sort == "oldest":
+		logs_qs = logs_qs.order_by("generated_at")
+	elif sort == "confidence":
+		logs_qs = logs_qs.order_by("-confidence_score", "-generated_at")
+	else:
+		logs_qs = logs_qs.order_by("-generated_at")
 
 	if request.GET.get("export") == "csv":
-		response = HttpResponse(content_type="text/csv")
-		response["Content-Disposition"] = 'attachment; filename="ai_evidence_export.csv"'
-		writer = csv.writer(response)
-		writer.writerow(
+		return export_csv(
+			"ai_evidence_export.csv",
 			[
 				"Generated At",
 				"Feature",
@@ -72,10 +125,8 @@ def ai_evidence(request):
 				"Suggested Max",
 				"Average Market",
 				"Algorithm",
-			]
-		)
-		for log in logs_qs:
-			writer.writerow(
+			],
+			[
 				[
 					log.generated_at.strftime("%Y-%m-%d %H:%M"),
 					log.get_feature_name_display(),
@@ -88,24 +139,40 @@ def ai_evidence(request):
 					log.output_snapshot.get("average_market_price", "-"),
 					log.algorithm_version,
 				]
-			)
-		return response
+				for log in logs_qs
+			],
+		)
 
 	chart_series = list(
 		logs_qs.annotate(day=TruncDate("generated_at")).values("day").annotate(total=Count("id")).order_by("day")
 	)
 	confidence_summary = logs_qs.aggregate(avg_confidence=Avg("confidence_score"), avg_samples=Avg("sample_size"))
 
-	paginator = Paginator(logs_qs, 20)
-	page = paginator.get_page(request.GET.get("page") or 1)
+	page = paginate(request, logs_qs, per_page=20)
+	selected_filters = build_selected_filters(
+		[
+			("Search", query),
+			("Feature", dict(AIInferenceLog.Feature.choices).get(feature, feature)),
+			("Date From", request.GET.get("date_from", "")),
+			("Date To", request.GET.get("date_to", "")),
+			("Sort", sort.replace("_", " ").title()),
+		]
+	)
 
 	context = {
 		"logs": page,
+		"page_obj": page,
+		"total_count": logs_qs.count(),
+		"record_label": "AI logs",
+		"export_kind": "csv",
 		"query": query,
 		"feature": feature,
 		"date_from": request.GET.get("date_from", ""),
 		"date_to": request.GET.get("date_to", ""),
+		"sort": sort,
 		"feature_choices": AIInferenceLog.Feature.choices,
+		"selected_filters": selected_filters,
+		"filter_count": len(selected_filters),
 		"summary": {
 			"total_runs": logs_qs.count(),
 			"distinct_products": logs_qs.values("product_name").distinct().count(),

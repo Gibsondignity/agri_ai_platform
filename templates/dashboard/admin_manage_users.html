@@ -4,47 +4,217 @@
 {% block page_title %}Manage Users{% endblock %}
 
 {% block dashboard_content %}
-<div class="bg-white rounded-xl p-5 shadow-sm overflow-x-auto">
+{# Filter Panel #}
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-4">
+    <form method="get" class="space-y-4">
+        {# Hidden field to preserve sort #}
+        <input type="hidden" name="sort" value="{{ sort|default:'newest' }}">
+        
+        {# Search Row #}
+        <div class="flex flex-col md:flex-row gap-3">
+            <div class="flex-1">
+                <label class="block text-xs font-medium text-slate-500 mb-1">Search</label>
+                <div class="relative">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" name="q" value="{{ query|default:'' }}" 
+                        placeholder="Search by name, email, phone..."
+                        class="w-full pl-10 pr-4 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+            </div>
+        </div>
+        
+        {# Filter Row #}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Start Date</label>
+                <input type="date" name="date_from" value="{{ date_from|default:'' }}"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">End Date</label>
+                <input type="date" name="date_to" value="{{ date_to|default:'' }}"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Role</label>
+                <select name="role" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="">All Roles</option>
+                    {% for choice in role_choices %}
+                    <option value="{{ choice.0 }}" {% if role == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Verification Status</label>
+                <select name="verification" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="">All</option>
+                    {% for choice in verification_choices %}
+                    <option value="{{ choice.0 }}" {% if verification == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Location</label>
+                <input type="text" name="location" value="{{ location|default:'' }}" placeholder="Enter location..."
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+        </div>
+        
+        {# Sort and Actions Row #}
+        <div class="flex flex-col md:flex-row gap-3 items-end">
+            <div class="w-full md:w-48">
+                <label class="block text-xs font-medium text-slate-500 mb-1">Sort By</label>
+                <select name="sort" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                    <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+                    <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Name A-Z</option>
+                    <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>Name Z-A</option>
+                    <option value="role" {% if sort == 'role' %}selected{% endif %}>Role</option>
+                    <option value="status" {% if sort == 'status' %}selected{% endif %}>Verification Status</option>
+                </select>
+            </div>
+            
+            <div class="flex gap-2">
+                <button type="submit" class="px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition">
+                    Apply Filters
+                </button>
+                <a href="?" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-200 transition">
+                    Clear
+                </a>
+                <button type="submit" name="export" value="csv" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition">
+                    Export CSV
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+{# Results Summary #}
+<div class="flex items-center justify-between mb-3">
+    <p class="text-sm text-slate-600">
+        Showing <span class="font-medium">{{ users.start_index }}</span> to <span class="font-medium">{{ users.end_index }}</span> 
+        of <span class="font-medium">{{ total_count }}</span> users
+    </p>
+</div>
+
+{# Users Table #}
+<div class="bg-white rounded-xl shadow-sm overflow-x-auto">
     <table class="w-full min-w-[1100px] text-sm">
-        <thead class="bg-slate-50 text-slate-500">
+        <thead class="bg-slate-50 text-slate-500 sticky top-0">
             <tr>
-                <th class="px-4 py-3 text-left">Full Name</th>
-                <th class="px-4 py-3 text-left">Username</th>
-                <th class="px-4 py-3 text-left">Email</th>
-                <th class="px-4 py-3 text-left">Role</th>
-                <th class="px-4 py-3 text-left">Verification</th>
-                <th class="px-4 py-3 text-left">Date Joined</th>
-                <th class="px-4 py-3 text-left">Action</th>
+                <th class="px-4 py-3 text-left font-medium">Full Name</th>
+                <th class="px-4 py-3 text-left font-medium">Username</th>
+                <th class="px-4 py-3 text-left font-medium">Email</th>
+                <th class="px-4 py-3 text-left font-medium">Phone</th>
+                <th class="px-4 py-3 text-left font-medium">Role</th>
+                <th class="px-4 py-3 text-left font-medium">Verification</th>
+                <th class="px-4 py-3 text-left font-medium">Location</th>
+                <th class="px-4 py-3 text-left font-medium">Date Joined</th>
+                <th class="px-4 py-3 text-left font-medium">Actions</th>
             </tr>
         </thead>
         <tbody>
             {% for user in users %}
-                <tr class="border-b border-slate-100">
-                    <td class="px-4 py-3">{{ user.full_name }}</td>
-                    <td class="px-4 py-3">{{ user.username }}</td>
-                    <td class="px-4 py-3">{{ user.email }}</td>
-                    <td class="px-4 py-3">{{ user.get_role_display }}</td>
-                    <td class="px-4 py-3">{{ user.get_verification_status_display }}</td>
-                    <td class="px-4 py-3">{{ user.date_joined|date:'M d, Y' }}</td>
+                <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+                    <td class="px-4 py-3 font-medium text-slate-800">{{ user.full_name }}</td>
+                    <td class="px-4 py-3 text-slate-600">{{ user.username }}</td>
+                    <td class="px-4 py-3 text-slate-600">{{ user.email }}</td>
+                    <td class="px-4 py-3 text-slate-600">{{ user.phone_number|default:'-' }}</td>
+                    <td class="px-4 py-3">
+                        <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {% if user.role == 'farmer' %}bg-green-100 text-green-800{% elif user.role == 'buyer' %}bg-blue-100 text-blue-800{% else %}bg-purple-100 text-purple-800{% endif %}">
+                            {{ user.get_role_display }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {% if user.verification_status == 'approved' %}bg-emerald-100 text-emerald-800{% elif user.verification_status == 'pending' %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ user.get_verification_status_display }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-slate-600">{{ user.location|default:'-' }}</td>
+                    <td class="px-4 py-3 text-slate-600">{{ user.date_joined|date:'M d, Y' }}</td>
                     <td class="px-4 py-3">
                         {% if user.verification_status == 'pending' %}
                             <form method="post" action="{% url 'accounts:update_verification_status' user.id 'approve' %}" class="inline">
                                 {% csrf_token %}
-                                <button class="px-3 py-1 rounded bg-emerald-600 text-white">Approve</button>
+                                <button class="px-2.5 py-1 rounded bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700">Approve</button>
                             </form>
-                            <form method="post" action="{% url 'accounts:update_verification_status' user.id 'reject' %}" class="inline ml-2">
+                            <form method="post" action="{% url 'accounts:update_verification_status' user.id 'reject' %}" class="inline ml-1">
                                 {% csrf_token %}
-                                <button class="px-3 py-1 rounded bg-rose-600 text-white">Reject</button>
+                                <button class="px-2.5 py-1 rounded bg-red-600 text-white text-xs font-medium hover:bg-red-700">Reject</button>
                             </form>
                         {% else %}
-                            <span class="text-slate-400">Reviewed</span>
+                            <span class="text-slate-400 text-xs">Reviewed</span>
                         {% endif %}
                     </td>
                 </tr>
             {% empty %}
-                <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">No users found.</td></tr>
+                <tr>
+                    <td colspan="9" class="px-4 py-12 text-center text-slate-500">
+                        <div class="flex flex-col items-center">
+                            <svg class="w-12 h-12 text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <p class="text-lg font-medium">No users found</p>
+                            <p class="text-sm">Try adjusting your search or filter criteria</p>
+                        </div>
+                    </td>
+                </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+
+{# Pagination #}
+{% if users.has_other_pages %}
+<nav class="flex flex-col md:flex-row items-center justify-between mt-4 px-2">
+    <div class="text-sm text-slate-600 mb-3 md:mb-0">
+        Page <span class="font-medium">{{ users.number }}</span> of <span class="font-medium">{{ users.paginator.num_pages }}</span>
+    </div>
+    <ul class="flex items-center gap-1">
+        {% if users.has_previous %}
+        <li>
+            <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ users.previous_page_number }}"
+                class="px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">
+                ← Prev
+            </a>
+        </li>
+        {% else %}
+        <li><span class="px-3 py-1.5 rounded-lg text-sm text-slate-300">← Prev</span></li>
+        {% endif %}
+        
+        {% if users.number > 3 %}
+        <li><a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page=1" class="px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100">1</a></li>
+        {% if users.number > 4 %}<li><span class="px-2 py-1.5 text-slate-400">...</span></li>{% endif %}
+        {% endif %}
+        
+        {% for num in users.paginator.page_range %}
+            {% if num >= users.number|add:'-2' and num <= users.number|add:'2' %}
+                {% if num == users.number %}
+                <li><span class="px-3 py-1.5 rounded-lg text-sm bg-emerald-600 text-white font-medium">{{ num }}</span></li>
+                {% else %}
+                <li><a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ num }}" class="px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100">{{ num }}</a></li>
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+        
+        {% if users.number < users.paginator.num_pages|add:'-2' %}
+        {% if users.paginator.num_pages|add:'-3' > users.number %}<li><span class="px-2 py-1.5 text-slate-400">...</span></li>{% endif %}
+        <li><a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ users.paginator.num_pages }}" class="px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100">{{ users.paginator.num_pages }}</a></li>
+        {% endif %}
+        
+        {% if users.has_next %}
+        <li>
+            <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ users.next_page_number }}"
+                class="px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">
+                Next →
+            </a>
+        </li>
+        {% else %}
+        <li><span class="px-3 py-1.5 rounded-lg text-sm text-slate-300">Next →</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
 {% endblock %}

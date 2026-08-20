@@ -38,6 +38,52 @@
     </div>
 </div>
 
+<section class="rounded-3xl border border-slate-200 bg-white shadow-sm mb-5 overflow-hidden">
+    <div class="border-b border-slate-200 px-5 py-4">
+        <h3 class="font-display text-xl">Suggestion Filters</h3>
+        <p class="mt-1 text-sm text-slate-500">Search products, narrow by category and AI status, and export the current pricing guidance view.</p>
+    </div>
+    <form method="get" class="grid gap-4 p-5 lg:grid-cols-4">
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
+            <input type="text" name="q" value="{{ query }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm" placeholder="Product name">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Category</label>
+            <select name="category" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="">All categories</option>
+                {% for choice in category_choices %}<option value="{{ choice.0 }}" {% if category == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">AI Price Status</label>
+            <select name="status" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="">All statuses</option>
+                <option value="below_market" {% if status == 'below_market' %}selected{% endif %}>Below Market</option>
+                <option value="within_market" {% if status == 'within_market' %}selected{% endif %}>Within Market</option>
+                <option value="above_market" {% if status == 'above_market' %}selected{% endif %}>Above Market</option>
+                <option value="no_data" {% if status == 'no_data' %}selected{% endif %}>No Data</option>
+            </select>
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Sort</label>
+            <select name="sort" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Product A-Z</option>
+                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Highest Price</option>
+                <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Lowest Price</option>
+            </select>
+        </div>
+        <div class="lg:col-span-4 flex flex-wrap items-end gap-3">
+            <button class="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700">Apply Filters</button>
+            <a href="{% url 'marketplace:farmer_price_suggestions' %}" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Reset Filters</a>
+            <button type="submit" name="export" value="csv" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Export Results</button>
+        </div>
+    </form>
+</section>
+
+{% include 'dashboard/partials/results_toolbar.html' with page_obj=page_obj record_label='price suggestions' export_kind='csv' export_label='Export Results' %}
+
 <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
     <table class="w-full min-w-[900px] text-sm">
         <thead class="bg-slate-50 text-slate-500">
@@ -54,7 +100,7 @@
         </thead>
         <tbody>
             {% for entry in listing_suggestions %}
-                <tr class="border-b border-slate-100">
+                <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition">
                     <td class="px-4 py-3">{{ entry.listing.title }}</td>
                     <td class="px-4 py-3">GHS {{ entry.listing.price_per_unit }}/{{ entry.listing.unit }}</td>
                     <td class="px-4 py-3">
@@ -73,9 +119,10 @@
                     <td class="px-4 py-3"><a href="{% url 'marketplace:farmer_listing_detail' entry.listing.pk %}" class="text-accent font-semibold">View Product</a></td>
                 </tr>
             {% empty %}
-                <tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">No products available yet.</td></tr>
+                <tr><td colspan="8" class="px-6 py-10">{% include 'dashboard/partials/empty_state.html' with title='No price suggestions matched the filters' description='Adjust the category or AI status filters to inspect a different set of pricing suggestions.' %}</td></tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+{% include 'dashboard/partials/pagination.html' with page_obj=page_obj %}
 {% endblock %}

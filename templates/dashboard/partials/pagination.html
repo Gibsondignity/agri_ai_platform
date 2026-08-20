@@ -1,0 +1,24 @@
+{% load dashboard_tags %}
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+    <p class="text-sm text-slate-600">Page <span class="font-semibold text-slate-900">{{ page_obj.number }}</span> of <span class="font-semibold text-slate-900">{{ page_obj.paginator.num_pages }}</span></p>
+    <div class="flex flex-wrap items-center gap-2">
+        {% if page_obj.has_previous %}
+            <a href="?{% query_string page=page_obj.previous_page_number %}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">Previous</a>
+        {% endif %}
+        {% for number in page_obj.paginator.page_range %}
+            {% if number >= page_obj.number|add:'-2' and number <= page_obj.number|add:'2' %}
+                {% if number == page_obj.number %}
+                    <span class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white">{{ number }}</span>
+                {% else %}
+                    <a href="?{% query_string page=number %}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">{{ number }}</a>
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+            <a href="?{% query_string page=page_obj.next_page_number %}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">Next</a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}

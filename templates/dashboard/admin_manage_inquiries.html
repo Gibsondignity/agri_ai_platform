@@ -4,7 +4,72 @@
 {% block page_title %}Manage Inquiries{% endblock %}
 
 {% block dashboard_content %}
-<div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+<section class="rounded-3xl border border-slate-200 bg-white shadow-sm mb-5 overflow-hidden">
+    <div class="border-b border-slate-200 px-5 py-4">
+        <h3 class="font-display text-xl">Inquiry Filters</h3>
+        <p class="mt-1 text-sm text-slate-500">Filter by buyer, farmer, product, status, and date range to isolate the inquiry activity you want to review or export.</p>
+    </div>
+    <form method="get" class="grid gap-4 p-5 lg:grid-cols-5">
+        <div class="lg:col-span-2">
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
+            <input type="text" name="q" value="{{ query }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm" placeholder="Buyer, farmer, product, or message">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Buyer</label>
+            <select name="buyer" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="">All buyers</option>
+                {% for buyer_option in buyers %}<option value="{{ buyer_option.id }}" {% if buyer == buyer_option.id|stringformat:'s' %}selected{% endif %}>{{ buyer_option.full_name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Farmer</label>
+            <select name="farmer" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="">All farmers</option>
+                {% for farmer_option in farmers %}<option value="{{ farmer_option.id }}" {% if farmer == farmer_option.id|stringformat:'s' %}selected{% endif %}>{{ farmer_option.full_name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Product</label>
+            <select name="product" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="">All products</option>
+                {% for product_option in products %}<option value="{{ product_option.id }}" {% if product == product_option.id|stringformat:'s' %}selected{% endif %}>{{ product_option.title }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Status</label>
+            <select name="status" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="">All statuses</option>
+                {% for choice in status_choices %}<option value="{{ choice.0 }}" {% if status == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Date From</label>
+            <input type="date" name="date_from" value="{{ date_from }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Date To</label>
+            <input type="date" name="date_to" value="{{ date_to }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Sort</label>
+            <select name="sort" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+                <option value="status" {% if sort == 'status' %}selected{% endif %}>Status</option>
+                <option value="product" {% if sort == 'product' %}selected{% endif %}>Product</option>
+            </select>
+        </div>
+        <div class="lg:col-span-2 flex flex-wrap items-end gap-3">
+            <button class="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700">Apply Filters</button>
+            <a href="{% url 'dashboard:admin_manage_inquiries' %}" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Reset Filters</a>
+            <button type="submit" name="export" value="csv" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Export Results</button>
+        </div>
+    </form>
+</section>
+
+{% include 'dashboard/partials/results_toolbar.html' with page_obj=inquiries record_label='inquiries' export_kind='csv' export_label='Export Results' %}
+
+<div class="bg-white rounded-xl shadow-sm overflow-x-auto border border-slate-200">
     <table class="w-full min-w-[1200px] text-sm">
         <thead class="bg-slate-50 text-slate-500">
             <tr>
@@ -20,20 +85,22 @@
         </thead>
         <tbody>
             {% for inquiry in inquiries %}
-                <tr class="border-b border-slate-100">
+                <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition">
                     <td class="px-4 py-3">{{ inquiry.listing.title }}</td>
                     <td class="px-4 py-3">{{ inquiry.buyer.full_name }}</td>
                     <td class="px-4 py-3">{{ inquiry.farmer.full_name }}</td>
                     <td class="px-4 py-3">{{ inquiry.quantity_interested }}</td>
                     <td class="px-4 py-3">{{ inquiry.get_preferred_contact_method_display }}</td>
                     <td class="px-4 py-3">{{ inquiry.message|truncatechars:70 }}</td>
-                    <td class="px-4 py-3">{{ inquiry.get_status_display }}</td>
+                    <td class="px-4 py-3"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {% if inquiry.status == 'responded' %}bg-emerald-100 text-emerald-800{% elif inquiry.status == 'closed' %}bg-slate-200 text-slate-700{% else %}bg-amber-100 text-amber-800{% endif %}">{{ inquiry.get_status_display }}</span></td>
                     <td class="px-4 py-3">{{ inquiry.created_at|date:'M d, Y' }}</td>
                 </tr>
             {% empty %}
-                <tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">No inquiries yet.</td></tr>
+                <tr><td colspan="8" class="px-6 py-10">{% include 'dashboard/partials/empty_state.html' with title='No inquiries matched the selected filters' description='Broaden the buyer, farmer, product, or date range filters to inspect more inquiry history.' %}</td></tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+
+{% include 'dashboard/partials/pagination.html' with page_obj=inquiries %}
 {% endblock %}

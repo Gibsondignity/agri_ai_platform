@@ -88,10 +88,18 @@
                     <option value="{{ value }}" {% if availability == value %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
             </select>
+            <select name="sort" class="rounded-xl border border-slate-300 px-4 py-3">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Lowest Price</option>
+                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Highest Price</option>
+                <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Product A-Z</option>
+                <option value="location" {% if sort == 'location' %}selected{% endif %}>Location</option>
+            </select>
         </div>
 
         <div class="mt-4 flex flex-wrap gap-3 text-sm">
             <a href="{% url 'marketplace:listings' %}" class="inline-flex items-center rounded-lg border border-slate-300 px-3 py-2 text-slate-700">Reset filters</a>
+            <a href="?q={{ query }}&category={{ category }}&location={{ location }}&min_price={{ min_price }}&max_price={{ max_price }}&availability={{ availability }}&sort={{ sort }}&export=csv" class="inline-flex items-center rounded-lg border border-slate-300 px-3 py-2 text-slate-700">Export Results</a>
             <span class="text-slate-500">Tip: use location + price range to narrow down trusted options faster.</span>
         </div>
     </div>

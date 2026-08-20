@@ -10,7 +10,67 @@
     <a href="{% url 'marketplace:create_listing' %}" class="bg-accent text-white px-4 py-2 rounded-lg text-sm">Add Product</a>
 </div>
 
-<div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+<section class="rounded-3xl border border-slate-200 bg-white shadow-sm mb-5 overflow-hidden">
+    <div class="border-b border-slate-200 px-5 py-4">
+        <h3 class="font-display text-xl">Listing Filters</h3>
+        <p class="mt-1 text-sm text-slate-500">Filter your inventory by product, category, status, visibility, and listing dates. Export respects the active filters.</p>
+    </div>
+    <form method="get" class="grid gap-4 p-5 lg:grid-cols-5">
+        <div class="lg:col-span-2">
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
+            <input type="text" name="q" value="{{ query }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm" placeholder="Product name or description">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Category</label>
+            <select name="category" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="">All categories</option>
+                {% for choice in category_choices %}<option value="{{ choice.0 }}" {% if category == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Listing Status</label>
+            <select name="status" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="">All statuses</option>
+                {% for choice in status_choices %}<option value="{{ choice.0 }}" {% if status == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Visibility</label>
+            <select name="visibility" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="">All</option>
+                <option value="active" {% if visibility == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if visibility == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Listed From</label>
+            <input type="date" name="date_from" value="{{ date_from }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Listed To</label>
+            <input type="date" name="date_to" value="{{ date_to }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+        </div>
+        <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Sort</label>
+            <select name="sort" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+                <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Product A-Z</option>
+                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Highest Price</option>
+                <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Lowest Price</option>
+            </select>
+        </div>
+        <div class="lg:col-span-2 flex flex-wrap items-end gap-3">
+            <button class="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700">Apply Filters</button>
+            <a href="{% url 'marketplace:farmer_listings' %}" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Reset Filters</a>
+            <button type="submit" name="export" value="csv" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Export Results</button>
+        </div>
+    </form>
+</section>
+
+{% include 'dashboard/partials/results_toolbar.html' with page_obj=page_obj record_label='listings' export_kind='csv' export_label='Export Results' %}
+
+<div class="bg-white rounded-xl shadow-sm overflow-x-auto border border-slate-200">
     <table class="w-full text-sm min-w-[1080px]">
         <thead class="bg-slate-50 text-slate-500">
             <tr>
@@ -30,7 +90,7 @@
         <tbody>
             {% for row in listing_rows %}
             {% with item=row.listing suggestion=row.suggestion %}
-            <tr class="border-b border-slate-100">
+            <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition">
                 <td class="px-4 py-3">
                     <a class="font-semibold text-slate-800" href="{% url 'marketplace:farmer_listing_detail' item.pk %}">{{ item.title }}</a>
                 </td>
@@ -72,10 +132,11 @@
             {% endwith %}
             {% empty %}
             <tr>
-                <td colspan="12" class="px-4 py-6 text-center text-slate-500">No listings yet. Add your first produce item.</td>
+                <td colspan="12" class="px-6 py-10">{% include 'dashboard/partials/empty_state.html' with title='No listings matched the filters' description='Reset the filters or create a new listing to populate your inventory table.' %}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+{% include 'dashboard/partials/pagination.html' with page_obj=page_obj %}
 {% endblock %}
